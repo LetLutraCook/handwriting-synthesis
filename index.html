@@ -1,355 +1,887 @@
+
 <!DOCTYPE html>
 <html lang="en">
-<head> 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Handwriting Studio v24.1 Pro</title>
-    <style>
-        :root { 
-            --primary: #4f46e5; --bg: #f1f5f9; --panel: #ffffff; 
-            --text: #1e293b; --text-light: #64748b; --border: #e2e8f0; 
-        }
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
-        body { 
-            font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); margin: 0; color: var(--text); 
-            height: 100vh; display: flex; overflow: hidden;
-        }
-
-        nav { 
-            width: 240px; background: var(--panel); border-right: 1px solid var(--border); 
-            display: flex; flex-direction: column; padding: 1rem; z-index: 100;
-        }
-        .logo { font-weight: 800; font-size: 1.1rem; color: var(--primary); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; }
-        .nav-group { margin-bottom: 1rem; }
-        .nav-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); margin-bottom: 0.5rem; display: block; }
-        
-        .mode-btn { 
-            width: 100%; padding: 0.6rem 0.8rem; border-radius: 10px; border: 1px solid transparent;
-            background: transparent; color: var(--text-light); font-weight: 600; text-align: left;
-            cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 10px; margin-bottom: 0.4rem; font-size: 0.85rem;
-        }
-        .mode-btn.active { background: #eff6ff; color: var(--primary); border-color: #dbeafe; }
-        .mode-btn:hover:not(.active) { background: #f8fafc; color: var(--text); }
-
-        main { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-        header { 
-            padding: 0.75rem 1.5rem; background: var(--panel); border-bottom: 1px solid var(--border);
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        .status-badge { background: #f1f5f9; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; color: var(--text-light); }
-
-        .content-area { 
-            flex: 1; padding: 1rem; overflow-y: auto; 
-            display: flex; justify-content: center; align-items: flex-start;
-        }
-
-        .stage { width: 100%; max-width: 900px; display: none; }
-        .stage.active { display: block; }
-
-        .canvas-container { 
-            background: white; border-radius: 20px; padding: 1.25rem; border: 1px solid var(--border);
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-        }
-        .canvas-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1rem; }
-        .char-display { font-size: 2.5rem; font-weight: 800; color: var(--primary); line-height: 1; }
-        
-        /* The training canvas needs to be responsive in CSS, but sized in JS */
-        #drawCanvas { 
-            background: #fafafa; border: 2px solid var(--border); border-radius: 12px; 
-            width: 100%; height: 320px; touch-action: none; cursor: crosshair;
-        }
-
-        .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 1rem; }
-        .btn { 
-            padding: 0.6rem; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.15s;
-            border: 1px solid var(--border); background: white; font-size: 0.85rem;
-        }
-        .btn-primary { background: var(--primary); color: white; border: none; }
-        .btn:active { transform: scale(0.97); }
-
-        textarea { 
-            width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 1rem; 
-            min-height: 80px; font-size: 0.95rem; margin-bottom: 1rem; resize: vertical;
-        }
-        .settings-bar { 
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
-            gap: 1rem; background: white; padding: 1rem; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 1rem;
-        }
-        .input-group { display: flex; flex-direction: column; gap: 4px; }
-        .input-group label { font-size: 0.7rem; font-weight: 700; color: var(--text-light); }
-        
-        #outputCanvas { width: 100%; background: white; border-radius: 16px; border: 1px solid var(--border); }
-
-        .hidden { display: none !important; }
-    </style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Handwriting Studio v24.3 Pro</title>
+<style>
+:root {
+ --primary:#4f46e5;--bg:#f1f5f9;--panel:#fff;
+ --text:#1e293b;--muted:#64748b;--border:#e2e8f0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;outline:none}
+body{font-family:Inter,-apple-system,sans-serif;background:var(--bg);margin:0;color:var(--text);height:100vh;display:flex;overflow:hidden}
+nav{width:230px;background:white;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1rem;z-index:10;flex-shrink:0}
+.logo{font-weight:800;color:var(--primary);margin-bottom:1.5rem;font-size:1.05rem}
+.nav-label{font-size:.65rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;display:block}
+.mode-btn{width:100%;padding:.65rem .8rem;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);font-weight:600;text-align:left;cursor:pointer;margin-bottom:.4rem;font-size:.85rem}
+.mode-btn.active{background:#eff6ff;color:var(--primary);border-color:#dbeafe}
+main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh}
+header{padding:.75rem 1.5rem;background:white;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.status-badge{background:#f1f5f9;padding:4px 10px;border-radius:20px;font-size:.75rem;color:var(--muted)}
+.content-area{flex:1;padding:1rem;overflow-y:auto;display:flex;justify-content:center;align-items:flex-start}
+.stage{width:100%;max-width:1000px;display:none}
+.stage.active{display:block}
+.panel{background:white;border:1px solid var(--border);border-radius:16px;padding:1rem;margin-bottom:1rem}
+.canvas-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1rem}
+.char-display{font-size:2.5rem;font-weight:800;color:var(--primary)}
+#drawCanvas{background:#fafafa;border:2px solid var(--border);border-radius:12px;width:100%;height:320px;touch-action:none;cursor:crosshair}
+.btn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:1rem}
+.btn{padding:.65rem;border-radius:10px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:white;font-size:.85rem;color:var(--text)}
+.btn-primary{background:var(--primary);color:white;border-color:var(--primary)}
+textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:1rem;min-height:100px;font-size:.95rem;margin-bottom:1rem;resize:vertical}
+.settings-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1rem;background:white;padding:1rem;border-radius:12px;border:1px solid var(--border);margin-bottom:1rem}
+.input-group{display:flex;flex-direction:column;gap:5px;min-width:0}
+.input-group label{font-size:.72rem;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+input[type=range]{width:100%;accent-color:var(--primary)}
+select{padding:.55rem;border:1px solid var(--border);border-radius:8px;background:white;width:100%}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.toolbar .btn{flex:1;min-width:130px}
+.page-list{display:flex;flex-direction:column;align-items:center;gap:1.2rem}
+.page-wrap{position:relative;width:min(100%,680px);aspect-ratio:8.5/11;background:white;border:1px solid #cbd5e1;box-shadow:0 5px 20px #0f172a18;overflow:hidden}
+.page-wrap canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.page-photo{position:absolute;z-index:1;max-width:none;max-height:none;pointer-events:none}
+.page-number{font-size:.75rem;color:var(--muted);margin-top:-.8rem}
+.small-note{font-size:.75rem;color:var(--muted);line-height:1.5}
+.hidden{display:none!important}
+.section-title{margin:1.2rem 0 .65rem;font-size:.95rem}
+@media(max-width:700px){
+ body{display:block;overflow:auto}
+ nav{width:100%;height:auto;border-right:0;border-bottom:1px solid var(--border);padding:.7rem}
+ .logo{margin-bottom:.5rem}
+ .nav-group{display:flex;flex-wrap:wrap;gap:5px}
+ .nav-label{width:100%;margin:.3rem 0}
+ .mode-btn{width:auto;margin:0;padding:.5rem}
+ main{height:auto;min-height:calc(100vh - 100px)}
+ .content-area{padding:.6rem}
+}
+@media print{
+ @page{size:letter;margin:0}
+ body{display:block;background:white;overflow:visible}
+ nav,header,.no-print,.page-number{display:none!important}
+ main,.content-area,.stage{display:block!important;height:auto;overflow:visible;padding:0;margin:0;max-width:none}
+ #tab-training{display:none!important}
+ #tab-typing{display:block!important}
+ .panel{display:none!important}
+ .page-list{display:block}
+ .page-wrap{width:8.5in;height:11in;aspect-ratio:auto;border:0;box-shadow:none;margin:0;page-break-after:always;break-after:page}
+ .page-wrap:last-child{page-break-after:auto;break-after:auto}
+ .page-photo{display:none!important}
+ .page-wrap canvas{width:8.5in;height:11in}
+}
+</style>
 </head>
 <body>
 
-<nav>
-    <div class="logo">Studio v24.1</div>
-    <div class="nav-group">
-        <span class="nav-label">Workspace</span>
-        <button class="mode-btn active" id="btn-train" onclick="switchTab('training')">Training Mode</button>
-        <button class="mode-btn" id="btn-type" onclick="switchTab('typing')">Typing Mode</button>
-    </div>
-    <div class="nav-group">
-        <span class="nav-label">Library</span>
-        <button class="mode-btn" onclick="document.getElementById('fileInput').click()">Import Model</button>
-        <button class="mode-btn" onclick="downloadModel()">Export Model</button>
-    </div>
+<nav class="no-print">
+ <div class="logo">Studio v24.3 Pro</div>
+ <div class="nav-group">
+  <span class="nav-label">Workspace</span>
+  <button class="mode-btn active" id="btn-train" onclick="switchTab('training')">Training Mode</button>
+  <button class="mode-btn" id="btn-type" onclick="switchTab('typing')">Typing Mode</button>
+ </div>
+ <div class="nav-group">
+  <span class="nav-label">Library</span>
+  <button class="mode-btn" onclick="document.getElementById('fileInput').click()">Import Model</button>
+  <button class="mode-btn" onclick="downloadModel()">Export Model</button>
+ </div>
 </nav>
 
 <main>
-    <header>
-        <div id="breadcrumb" style="font-weight: 700; font-size: 0.9rem;">Training</div>
-        <div id="stat-count" class="status-badge">0 variants</div>
-    </header>
+<header class="no-print">
+ <div id="breadcrumb" style="font-weight:700">Training</div>
+ <div id="stat-count" class="status-badge">0 variants</div>
+</header>
 
-    <div class="content-area">
-        <div id="tab-training" class="stage active" style="max-width: 550px;">
-            <div class="canvas-container">
-                <div class="canvas-header">
-                    <div>
-                        <div id="set-indicator" style="font-size:0.65rem; font-weight:800; color:var(--text-light);">SET 1</div>
-                        <div id="char-prompt" class="char-display">A</div>
-                    </div>
-                    <label style="font-size:0.75rem; font-weight:600;"><input type="checkbox" id="set-trail" checked onchange="drawGuide()"> Trail</label>
-                </div>
+<div class="content-area">
 
-                <canvas id="drawCanvas"></canvas>
-                
-                <div class="btn-row">
-                    <button class="btn" onclick="undoStroke()">Undo</button>
-                    <button class="btn" onclick="clearCanvas()">Clear</button>
-                    <button class="btn btn-primary" onclick="saveCurrentLetter()">Save & Next</button>
-                </div>
-                
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px;">
-                    <button class="btn" onclick="prevChar()">Previous</button>
-                    <button class="btn" onclick="nextChar()">Skip</button>
-                </div>
-            </div>
-        </div>
+<div id="tab-training" class="stage active" style="max-width:550px">
+ <div class="panel">
+  <div class="canvas-header">
+   <div>
+    <div id="set-indicator" style="font-size:.65rem;font-weight:800;color:var(--muted)">SET 1</div>
+    <div id="char-prompt" class="char-display">A</div>
+   </div>
+   <label style="font-size:.75rem"><input type="checkbox" id="set-trail" checked onchange="drawGuide()"> Trail</label>
+  </div>
+  <canvas id="drawCanvas"></canvas>
+  <div class="btn-row">
+   <button class="btn" onclick="undoStroke()">Undo</button>
+   <button class="btn" onclick="clearCanvas()">Clear</button>
+   <button class="btn btn-primary" onclick="saveCurrentLetter()">Save & Next</button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+   <button class="btn" onclick="prevChar()">Previous</button>
+   <button class="btn" onclick="nextChar()">Skip</button>
+  </div>
+ </div>
+</div>
 
-        <div id="tab-typing" class="stage">
-            <textarea id="textInput" placeholder="Type here to test your handwriting..." oninput="renderHandwriting(this.value)"></textarea>
-            
-            <div class="settings-bar">
-                <div class="input-group"><label>Word Space</label><input type="range" id="word-space" min="20" max="150" value="70" oninput="renderHandwriting(textInput.value)"></div>
-                <div class="input-group"><label>Char Space</label><input type="range" id="char-space" min="-10" max="40" value="5" oninput="renderHandwriting(textInput.value)"></div>
-                <div class="input-group"><label>Line Height</label><input type="range" id="line-height" min="100" max="600" value="280" oninput="renderHandwriting(textInput.value)"></div>
-                <div class="input-group"><label>Ink Weight</label><input type="range" id="ink-weight" min="1" max="10" value="4" oninput="renderHandwriting(textInput.value)"></div>
-            </div>
+<div id="tab-typing" class="stage">
 
-            <div style="position:relative;">
-                <canvas id="outputCanvas" width="2400" height="3000"></canvas>
-                <button class="btn btn-primary" style="position:absolute; top:10px; right:10px;" onclick="exportPNG()">Export PNG</button>
-            </div>
-        </div>
-    </div>
+<div class="panel no-print">
+<textarea id="textInput" placeholder="Type here to test your handwriting..." oninput="renderHandwriting()"></textarea>
+
+<h4 class="section-title">Presets</h4>
+<div class="settings-bar">
+ <div class="input-group">
+  <label>Handwriting Preset</label>
+  <select id="preset" onchange="applyPreset()">
+   <option value="custom">Custom</option>
+   <option value="clean">Clean / Consistent</option>
+   <option value="natural" selected>Natural Handwriting</option>
+   <option value="loose">Loose / Variable</option>
+   <option value="pencil">Pencil Notes</option>
+   <option value="compact">Compact</option>
+   <option value="messy">Highly Variable</option>
+  </select>
+ </div>
+</div>
+
+<h4 class="section-title">Spacing & Size</h4>
+<div class="settings-bar">
+ <div class="input-group">
+  <label>Text Size <output id="text-size-val">100%</output></label>
+  <input type="range" id="text-size" min="50" max="180" value="100" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Word Space <output id="word-space-val">70</output></label>
+  <input type="range" id="word-space" min="20" max="150" value="70" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Character Space <output id="char-space-val">5</output></label>
+  <input type="range" id="char-space" min="-10" max="40" value="5" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Line Height <output id="line-height-val">280</output></label>
+  <input type="range" id="line-height" min="100" max="600" value="280" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Stroke Weight <output id="ink-weight-val">4</output></label>
+  <input type="range" id="ink-weight" min="1" max="10" value="4" oninput="syncAndRender()">
+ </div>
+</div>
+
+<h4 class="section-title">Natural Variation</h4>
+<div class="settings-bar">
+ <div class="input-group">
+  <label>Random X Offset <output id="random-x-val">0 px</output></label>
+  <input type="range" id="random-x" min="0" max="60" value="0" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Random Y Offset <output id="random-y-val">0 px</output></label>
+  <input type="range" id="random-y" min="0" max="60" value="0" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Apply Offsets To</label>
+  <select id="offset-mode" onchange="syncAndRender()">
+   <option value="letter">Each Letter</option>
+   <option value="word">Each Word</option>
+  </select>
+ </div>
+ <div class="input-group">
+  <label>Line Drift <output id="drift-val">0 px</output></label>
+  <input type="range" id="drift" min="0" max="80" value="0" oninput="syncAndRender()">
+ </div>
+</div>
+<p class="small-note">Random offsets are generated independently for each rendered character or word. Line drift gradually changes the vertical position across each line, then resets to zero on the next line.</p>
+
+<h4 class="section-title">Page Layout</h4>
+<div class="settings-bar">
+ <div class="input-group">
+  <label>Top Margin <output id="margin-top-val">0.55 in</output></label>
+  <input type="range" id="margin-top" min=".2" max="1.5" step=".05" value=".55" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Bottom Margin <output id="margin-bottom-val">0.55 in</output></label>
+  <input type="range" id="margin-bottom" min=".2" max="1.5" step=".05" value=".55" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Left Margin <output id="margin-left-val">0.55 in</output></label>
+  <input type="range" id="margin-left" min=".2" max="1.5" step=".05" value=".55" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Right Margin <output id="margin-right-val">0.55 in</output></label>
+  <input type="range" id="margin-right" min=".2" max="1.5" step=".05" value=".55" oninput="syncAndRender()">
+ </div>
+</div>
+
+<h4 class="section-title">Rendering & Underline</h4>
+<div class="settings-bar">
+ <div class="input-group">
+  <label>Writing Tool</label>
+  <select id="render-mode" onchange="togglePencil();renderHandwriting()">
+   <option value="ink">Ink</option>
+   <option value="pencil">Pencil / Graphite</option>
+  </select>
+ </div>
+ <div class="input-group">
+  <label>Pencil Texture <output id="pencil-strength-val">55%</output></label>
+  <input type="range" id="pencil-strength" min="0" max="100" value="55" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Underline</label>
+  <select id="underline-enabled" onchange="renderHandwriting()">
+   <option value="no">Disabled</option>
+   <option value="yes">Under Each Line</option>
+  </select>
+ </div>
+ <div class="input-group">
+  <label>Underline Color</label>
+  <select id="underline-color" onchange="renderHandwriting()">
+   <option value="black">Black</option>
+   <option value="pencil">Pencil / Graphite</option>
+  </select>
+ </div>
+ <div class="input-group">
+  <label>Underline Thickness <output id="underline-thickness-val">2</output></label>
+  <input type="range" id="underline-thickness" min="1" max="12" value="2" oninput="syncAndRender()">
+ </div>
+</div>
+
+<h4 class="section-title">Paper Alignment</h4>
+<div class="settings-bar">
+ <div class="input-group">
+  <label>Paper Photograph</label>
+  <input type="file" id="photo-input" accept="image/*" onchange="loadPaperPhoto(event)">
+ </div>
+ <div class="input-group">
+  <label>Overlay Opacity <output id="photo-opacity-val">45%</output></label>
+  <input type="range" id="photo-opacity" min="0" max="100" value="45" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Photo Scale <output id="photo-scale-val">100%</output></label>
+  <input type="range" id="photo-scale" min="50" max="200" value="100" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Horizontal Position <output id="photo-x-val">0</output></label>
+  <input type="range" id="photo-x" min="-1000" max="1000" value="0" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Vertical Position <output id="photo-y-val">0</output></label>
+  <input type="range" id="photo-y" min="-1000" max="1000" value="0" oninput="syncAndRender()">
+ </div>
+ <div class="input-group">
+  <label>Overlay Controls</label>
+  <button class="btn" onclick="togglePhoto()">Show / Hide Photo</button>
+  <button class="btn" onclick="clearPaperPhoto()">Remove Photo</button>
+ </div>
+</div>
+
+<p class="small-note">The photograph is an alignment guide only. It is not included in exported PNGs or printed PDFs.</p>
+
+<div class="toolbar">
+ <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+ <button class="btn" onclick="exportPNGs()">Export All Page PNGs</button>
+</div>
+</div>
+
+<div id="page-list" class="page-list"></div>
+<p class="small-note no-print">US Letter pages, rendered at 300 DPI. Page count is automatically determined by your text and layout. Use Print / Save PDF and select Save as PDF in the browser dialog.</p>
+</div>
+
+</div>
 </main>
 
-<input type="file" id="fileInput" class="hidden" onchange="loadModel(event)">
+<input type="file" id="fileInput" class="hidden" accept=".json,application/json" onchange="loadModel(event)">
 
 <script>
-    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.?! ";
-    const BASELINE_Y = 240;
-    let globalIdx = 0, modelData = {}, letterStrokes = [], isDrawing = false, currentPath = [];
-    
-    const dCanvas = document.getElementById('drawCanvas'), dCtx = dCanvas.getContext('2d');
-    const oCanvas = document.getElementById('outputCanvas'), oCtx = oCanvas.getContext('2d');
-    const textInput = document.getElementById('textInput');
+const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.?! ";
+const BASELINE_Y=240;
+const PAGE_W=2550,PAGE_H=3300,DPI=300;
+const SCALE=1.3;
 
-    // --- High DPI Scaling Logic ---
-    function setupDrawingCanvas() {
-        const dpr = window.devicePixelRatio || 1;
-        const rect = dCanvas.getBoundingClientRect();
-        dCanvas.width = rect.width * dpr;
-        dCanvas.height = rect.height * dpr;
-        dCtx.scale(dpr, dpr);
+let globalIdx=0,modelData={},letterStrokes=[],isDrawing=false,currentPath=[];
+let paperPhoto=null,photoVisible=true;
+let renderedPages=[];
+
+const dCanvas=document.getElementById('drawCanvas');
+const dCtx=dCanvas.getContext('2d');
+const textInput=document.getElementById('textInput');
+const pageList=document.getElementById('page-list');
+
+function setupDrawingCanvas(){
+ const dpr=window.devicePixelRatio||1;
+ const rect=dCanvas.getBoundingClientRect();
+ dCanvas.width=Math.max(1,rect.width*dpr);
+ dCanvas.height=Math.max(1,rect.height*dpr);
+ dCtx.setTransform(dpr,0,0,dpr,0,0);
+}
+setupDrawingCanvas();
+window.addEventListener('resize',()=>{setupDrawingCanvas();drawGuide()});
+
+function switchTab(tab){
+ document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
+ document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+ document.getElementById('tab-'+tab).classList.add('active');
+ document.getElementById(tab==='training'?'btn-train':'btn-type').classList.add('active');
+ if(tab==='typing')renderHandwriting();
+ document.getElementById('breadcrumb').innerText=tab[0].toUpperCase()+tab.slice(1);
+}
+
+function getDatasetInfo(idx){
+ return {
+  setNum:Math.floor(idx/alphabet.length)+1,
+  char:alphabet[idx%alphabet.length],
+  variantIdx:Math.floor(idx/alphabet.length)
+ };
+}
+
+function drawSmoothStrokes(ctx,strokes,ox,oy,scale){
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+ ctx.beginPath();
+ strokes.forEach(stroke=>{
+  if(!stroke.length)return;
+  if(stroke.length===1){
+   ctx.moveTo(stroke[0].x*scale+ox,stroke[0].y*scale+oy);
+   ctx.lineTo(stroke[0].x*scale+ox+.1,stroke[0].y*scale+oy);
+   return;
+  }
+  ctx.moveTo(stroke[0].x*scale+ox,stroke[0].y*scale+oy);
+  for(let i=1;i<stroke.length-2;i++){
+   const xc=(stroke[i].x+stroke[i+1].x)/2;
+   const yc=(stroke[i].y+stroke[i+1].y)/2;
+   ctx.quadraticCurveTo(
+    stroke[i].x*scale+ox,stroke[i].y*scale+oy,
+    xc*scale+ox,yc*scale+oy
+   );
+  }
+  if(stroke.length>2){
+   const last=stroke.length-1;
+   ctx.quadraticCurveTo(
+    stroke[last-1].x*scale+ox,stroke[last-1].y*scale+oy,
+    stroke[last].x*scale+ox,stroke[last].y*scale+oy
+   );
+  }
+ });
+ ctx.stroke();
+}
+
+function drawGuide(){
+ const r=dCanvas.getBoundingClientRect();
+ dCtx.clearRect(0,0,r.width,r.height);
+ dCtx.save();
+ dCtx.setLineDash([5,8]);
+ dCtx.strokeStyle='#cbd5e1';
+ dCtx.lineWidth=1.5;
+ dCtx.beginPath();
+ dCtx.moveTo(0,BASELINE_Y);
+ dCtx.lineTo(r.width,BASELINE_Y);
+ dCtx.stroke();
+
+ const info=getDatasetInfo(globalIdx);
+ if(document.getElementById('set-trail').checked&&modelData[info.char]){
+  dCtx.globalAlpha=.15;
+  dCtx.strokeStyle='#4f46e5';
+  dCtx.lineWidth=2.5;
+  let trailX=20;
+  modelData[info.char].slice(-2).forEach(v=>{
+   if(!v)return;
+   drawSmoothStrokes(dCtx,v.strokes,trailX,BASELINE_Y+v.relativeBaseline,.8);
+   trailX+=v.width*.3+30;
+  });
+ }
+ dCtx.restore();
+}
+drawGuide();
+
+function getPos(e){
+ const r=dCanvas.getBoundingClientRect();
+ return{x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+function startDraw(e){
+ e.preventDefault();
+ isDrawing=true;
+ const p=getPos(e);
+ currentPath=[p];
+ dCtx.lineWidth=3.5;
+ dCtx.lineCap='round';
+ dCtx.strokeStyle='#1e293b';
+ dCtx.beginPath();
+ dCtx.moveTo(p.x,p.y);
+ dCtx.lineTo(p.x+.1,p.y);
+ dCtx.stroke();
+ dCanvas.setPointerCapture(e.pointerId);
+}
+
+function moveDraw(e){
+ if(!isDrawing)return;
+ e.preventDefault();
+ const p=getPos(e);
+ dCtx.lineTo(p.x,p.y);
+ dCtx.stroke();
+ currentPath.push(p);
+}
+
+function endDraw(){
+ if(!isDrawing)return;
+ if(currentPath.length===1){
+  const p=currentPath[0];
+  currentPath.push({x:p.x+.1,y:p.y});
+ }
+ letterStrokes.push([...currentPath]);
+ isDrawing=false;
+}
+
+dCanvas.addEventListener('pointerdown',startDraw);
+dCanvas.addEventListener('pointermove',moveDraw);
+dCanvas.addEventListener('pointerup',endDraw);
+dCanvas.addEventListener('pointercancel',endDraw);
+
+function saveCurrentLetter(){
+ if(!letterStrokes.length)return;
+ const all=letterStrokes.flat();
+ const minX=Math.min(...all.map(p=>p.x));
+ const maxX=Math.max(...all.map(p=>p.x));
+ const minY=Math.min(...all.map(p=>p.y));
+ const info=getDatasetInfo(globalIdx);
+
+ const newV={
+  strokes:letterStrokes.map(s=>s.map(p=>({x:p.x-minX,y:p.y-minY}))),
+  width:Math.max(maxX-minX,5),
+  relativeBaseline:minY-BASELINE_Y
+ };
+
+ if(!modelData[info.char])modelData[info.char]=[];
+ modelData[info.char][info.variantIdx]=newV;
+ globalIdx++;
+ updateUI();
+}
+
+function prevChar(){if(globalIdx>0){globalIdx--;updateUI()}}
+function nextChar(){globalIdx++;updateUI()}
+
+function updateUI(){
+ const info=getDatasetInfo(globalIdx);
+ document.getElementById('char-prompt').innerText=info.char;
+ document.getElementById('set-indicator').innerText='SET '+info.setNum;
+ updateStats();
+ clearCanvas();
+}
+
+function clearCanvas(){letterStrokes=[];drawGuide()}
+
+function undoStroke(){
+ letterStrokes.pop();
+ drawGuide();
+ dCtx.lineWidth=3.5;
+ dCtx.strokeStyle='#1e293b';
+ letterStrokes.forEach(s=>{
+  dCtx.beginPath();
+  s.forEach((p,i)=>i===0?dCtx.moveTo(p.x,p.y):dCtx.lineTo(p.x,p.y));
+  dCtx.stroke();
+ });
+}
+
+function updateStats(){
+ let t=0;
+ Object.values(modelData).forEach(v=>t+=v.filter(Boolean).length);
+ document.getElementById('stat-count').innerText=t+' variants';
+}
+
+function downloadModel(){
+ const b=new Blob([JSON.stringify(modelData)],{type:'application/json'});
+ const a=document.createElement('a');
+ const url=URL.createObjectURL(b);
+ a.href=url;
+ a.download='handwriting_model.json';
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function loadModel(e){
+ const file=e.target.files[0];
+ if(!file)return;
+ const r=new FileReader();
+ r.onload=ev=>{
+  try{
+   const parsed=JSON.parse(ev.target.result);
+   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error();
+   modelData=parsed;
+   updateStats();
+   drawGuide();
+  }catch(err){alert('Could not read model file.')}
+ };
+ r.readAsText(file);
+ e.target.value='';
+}
+
+function val(id){return document.getElementById(id).value}
+
+function syncAndRender(){
+ const pairs=[
+  ['text-size','text-size-val','%'],
+  ['word-space','word-space-val',''],
+  ['char-space','char-space-val',''],
+  ['line-height','line-height-val',''],
+  ['ink-weight','ink-weight-val',''],
+  ['random-x','random-x-val',' px'],
+  ['random-y','random-y-val',' px'],
+  ['drift','drift-val',' px'],
+  ['pencil-strength','pencil-strength-val','%'],
+  ['underline-thickness','underline-thickness-val',' px'],
+  ['photo-opacity','photo-opacity-val','%'],
+  ['photo-scale','photo-scale-val','%'],
+  ['photo-x','photo-x-val',' px'],
+  ['photo-y','photo-y-val',' px'],
+  ['margin-top','margin-top-val',' in'],
+  ['margin-bottom','margin-bottom-val',' in'],
+  ['margin-left','margin-left-val',' in'],
+  ['margin-right','margin-right-val',' in']
+ ];
+ pairs.forEach(([id,out,suffix])=>{
+  document.getElementById(out).textContent=val(id)+suffix;
+ });
+ document.getElementById('preset').value='custom';
+ renderHandwriting();
+}
+
+function togglePencil(){
+ document.getElementById('pencil-strength').disabled=val('render-mode')!=='pencil';
+}
+
+function togglePhoto(){
+ photoVisible=!photoVisible;
+ renderHandwriting();
+}
+
+function clearPaperPhoto(){
+ paperPhoto=null;
+ document.getElementById('photo-input').value='';
+ renderHandwriting();
+}
+
+function loadPaperPhoto(e){
+ const file=e.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=ev=>{
+  const img=new Image();
+  img.onload=()=>{
+   paperPhoto=img;
+   photoVisible=true;
+   renderHandwriting();
+  };
+  img.src=ev.target.result;
+ };
+ reader.readAsDataURL(file);
+}
+
+function drawPencilStroke(ctx,strokes,x,y,s,weight,strength){
+ const amount=strength/100;
+ ctx.save();
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+ ctx.strokeStyle=`rgba(48,45,41,${.45+amount*.3})`;
+ ctx.lineWidth=weight*(.9+Math.random()*.15);
+ drawSmoothStrokes(ctx,strokes,x,y,s);
+
+ ctx.fillStyle=`rgba(40,38,35,${.08+amount*.2})`;
+ const spacing=Math.max(1,Math.round(5-amount*3));
+ const radius=.35+amount*.65;
+
+ strokes.forEach(stroke=>{
+  for(let i=0;i<stroke.length;i+=spacing){
+   const p=stroke[i];
+   const px=p.x*s+x;
+   const py=p.y*s+y;
+   for(let n=0;n<2;n++){
+    const jx=(Math.random()-.5)*weight*1.5;
+    const jy=(Math.random()-.5)*weight*1.5;
+    ctx.beginPath();
+    ctx.arc(px+jx,py+jy,radius*Math.random()+.15,0,Math.PI*2);
+    ctx.fill();
+   }
+  }
+ });
+ ctx.restore();
+}
+
+function getSettings(){
+ const textScale=+val('text-size')/100;
+ return{
+  textScale,
+  wordSpace:+val('word-space')*textScale,
+  charSpace:+val('char-space')*textScale,
+  lineHeight:+val('line-height')*textScale,
+  scale:SCALE*textScale,
+  weight:+val('ink-weight'),
+  randomX:+val('random-x'),
+  randomY:+val('random-y'),
+  offsetMode:val('offset-mode'),
+  drift:+val('drift'),
+  top:+val('margin-top')*DPI,
+  bottom:+val('margin-bottom')*DPI,
+  left:+val('margin-left')*DPI,
+  right:+val('margin-right')*DPI,
+  underline:val('underline-enabled')==='yes',
+  underlineColor:val('underline-color'),
+  underlineWeight:+val('underline-thickness')*(DPI/96),
+  mode:val('render-mode'),
+  pencil:+val('pencil-strength')
+ };
+}
+
+function makePage(){
+ const canvas=document.createElement('canvas');
+ canvas.width=PAGE_W;
+ canvas.height=PAGE_H;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='white';
+ ctx.fillRect(0,0,PAGE_W,PAGE_H);
+ return{canvas,ctx};
+}
+
+function randomOffset(amount){
+ return amount?(Math.random()*2-1)*amount:0;
+}
+
+function renderHandwriting(){
+ const text=textInput.value;
+ const st=getSettings();
+ const pages=[makePage()];
+ let page=pages[0];
+ let x=st.left;
+ let y=st.top+st.lineHeight;
+ let lineStartX=x;
+ let lineHasContent=false;
+
+ const rightEdge=PAGE_W-st.right;
+ const bottomEdge=PAGE_H-st.bottom;
+
+ function newPage(){
+  page=makePage();
+  pages.push(page);
+  x=st.left;
+  y=st.top+st.lineHeight;
+  lineStartX=x;
+  lineHasContent=false;
+ }
+
+ function drawUnderline(){
+  if(!st.underline||!lineHasContent)return;
+  const ctx=page.ctx;
+  const underlineY=y+Math.max(12,st.lineHeight*.12);
+  ctx.save();
+  ctx.lineWidth=st.underlineWeight;
+  ctx.lineCap='round';
+
+  if(st.underlineColor==='pencil'){
+   ctx.strokeStyle='rgba(48,45,41,.7)';
+   ctx.beginPath();
+   ctx.moveTo(st.left,underlineY);
+   ctx.lineTo(rightEdge,underlineY);
+   ctx.stroke();
+
+   ctx.fillStyle='rgba(40,38,35,.18)';
+   const dots=Math.min(500,Math.ceil((rightEdge-st.left)/12));
+   for(let i=0;i<dots;i++){
+    const px=st.left+Math.random()*(rightEdge-st.left);
+    const py=underlineY+(Math.random()-.5)*st.underlineWeight*2;
+    ctx.fillRect(px,py,Math.random()*1.5+.3,Math.random()*1.5+.3);
+   }
+  }else{
+   ctx.strokeStyle='#1e293b';
+   ctx.beginPath();
+   ctx.moveTo(st.left,underlineY);
+   ctx.lineTo(rightEdge,underlineY);
+   ctx.stroke();
+  }
+  ctx.restore();
+ }
+
+ function advanceLine(){
+  drawUnderline();
+  x=st.left;
+  y+=st.lineHeight;
+  lineStartX=x;
+  lineHasContent=false;
+  if(y>bottomEdge)newPage();
+ }
+
+ function getWord(word){
+  let width=0;
+  const chars=[];
+  for(const ch of word){
+   const pool=modelData[ch];
+   const valid=pool?pool.filter(Boolean):[];
+   const v=valid.length?valid[Math.floor(Math.random()*valid.length)]:null;
+   chars.push(v);
+   width+=v?(v.width*st.scale)+st.charSpace:40*st.textScale;
+  }
+  return{width,chars};
+ }
+
+ function drawWord(word){
+  const result=getWord(word);
+  const wordOffset={
+   x:randomOffset(st.randomX),
+   y:randomOffset(st.randomY)
+  };
+
+  if(x+result.width>rightEdge&&x>st.left)advanceLine();
+
+  result.chars.forEach(v=>{
+   const width=v?(v.width*st.scale)+st.charSpace:40*st.textScale;
+   if(x+width>rightEdge&&x>st.left)advanceLine();
+
+   const progress=Math.max(0,Math.min(1,(x-st.left)/(rightEdge-st.left)));
+   const driftY=progress*st.drift;
+
+   const offset=st.offsetMode==='word'
+    ?wordOffset
+    :{x:randomOffset(st.randomX),y:randomOffset(st.randomY)};
+
+   if(v){
+    const drawX=x+offset.x;
+    const drawY=y+(v.relativeBaseline*st.scale)+offset.y+driftY;
+
+    if(st.mode==='pencil'){
+     drawPencilStroke(page.ctx,v.strokes,drawX,drawY,st.scale,st.weight,st.pencil);
+    }else{
+     page.ctx.save();
+     page.ctx.strokeStyle='#1e293b';
+     page.ctx.lineWidth=st.weight;
+     drawSmoothStrokes(page.ctx,v.strokes,drawX,drawY,st.scale);
+     page.ctx.restore();
     }
-    setupDrawingCanvas();
+    x+=width;
+   }else{
+    x+=width;
+   }
+   lineHasContent=true;
+  });
+ }
 
-    function switchTab(tabId) {
-        document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById('tab-' + tabId).classList.add('active');
-        if(tabId === 'training') document.getElementById('btn-train').classList.add('active');
-        if(tabId === 'typing') { 
-            document.getElementById('btn-type').classList.add('active'); 
-            renderHandwriting(textInput.value); 
-        }
-        document.getElementById('breadcrumb').innerText = tabId.charAt(0).toUpperCase() + tabId.slice(1);
-    }
+ const lines=text.split('\n');
 
-    function getDatasetInfo(idx) {
-        return { setNum: Math.floor(idx / alphabet.length) + 1, char: alphabet[idx % alphabet.length], variantIdx: Math.floor(idx / alphabet.length) };
-    }
+ lines.forEach((line,index)=>{
+  const tokens=line.match(/\s+|[^\s]+/g)||[];
 
-    function drawSmoothStrokes(ctx, strokes, offsetX, offsetY, scale) {
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        strokes.forEach(stroke => {
-            if (stroke.length < 1) return;
-            
-            // Dot Logic: If stroke is just 1 or 2 very close points, draw a tiny line to force a round cap (dot)
-            if (stroke.length === 1) {
-                ctx.moveTo(stroke[0].x * scale + offsetX, stroke[0].y * scale + offsetY);
-                ctx.lineTo(stroke[0].x * scale + offsetX + 0.1, stroke[0].y * scale + offsetY);
-                return;
-            }
+  tokens.forEach(token=>{
+   if(/^\s+$/.test(token)){
+    const spaces=token.length;
+    if(x+st.wordSpace*spaces>rightEdge&&x>st.left)advanceLine();
+    x+=st.wordSpace*spaces;
+   }else{
+    drawWord(token);
+   }
+  });
 
-            ctx.moveTo(stroke[0].x * scale + offsetX, stroke[0].y * scale + offsetY);
-            for (let i = 1; i < stroke.length - 2; i++) {
-                const xc = (stroke[i].x + stroke[i + 1].x) / 2;
-                const yc = (stroke[i].y + stroke[i + 1].y) / 2;
-                ctx.quadraticCurveTo(stroke[i].x * scale + offsetX, stroke[i].y * scale + offsetY, xc * scale + offsetX, yc * scale + offsetY);
-            }
-            
-            if (stroke.length > 2) {
-                const last = stroke.length - 1;
-                ctx.quadraticCurveTo(stroke[last-1].x * scale + offsetX, stroke[last-1].y * scale + offsetY, stroke[last].x * scale + offsetX, stroke[last].y * scale + offsetY);
-            }
-        });
-        ctx.stroke();
-    }
+  if(index<lines.length-1)advanceLine();
+ });
 
-    function drawGuide() {
-        const rect = dCanvas.getBoundingClientRect();
-        dCtx.clearRect(0, 0, rect.width, rect.height);
-        dCtx.save();
-        dCtx.setLineDash([5, 8]); dCtx.strokeStyle = '#cbd5e1'; dCtx.lineWidth = 1.5;
-        dCtx.beginPath(); dCtx.moveTo(0, BASELINE_Y); dCtx.lineTo(rect.width, BASELINE_Y); dCtx.stroke();
-        
-        const info = getDatasetInfo(globalIdx);
-        if (document.getElementById('set-trail').checked && modelData[info.char]) {
-            dCtx.globalAlpha = 0.15; dCtx.strokeStyle = '#4f46e5'; dCtx.lineWidth = 2.5;
-            const variants = modelData[info.char].slice(-2);
-            let trailX = 20; 
-            variants.forEach(v => {
-                drawSmoothStrokes(dCtx, v.strokes, trailX, BASELINE_Y + v.relativeBaseline, 0.8);
-                trailX += (v.width * 0.3) + 30; 
-            });
-        }
-        dCtx.restore();
-    }
-    drawGuide();
+ drawUnderline();
 
-    function getPos(e) {
-        const rect = dCanvas.getBoundingClientRect();
-        const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-        const clientY = e.clientY || (e.touches && e.touches[0].clientY);
-        return { x: (clientX - rect.left), y: (clientY - rect.top) };
-    }
+ renderedPages=pages.map(p=>p.canvas);
+ renderPagePreviews();
+}
 
-    function startDraw(e) { 
-        e.preventDefault(); 
-        isDrawing = true; 
-        const p = getPos(e); 
-        currentPath = [p]; 
-        dCtx.lineWidth = 3.5; dCtx.lineCap = 'round'; dCtx.strokeStyle = '#1e293b';
-        dCtx.beginPath(); dCtx.moveTo(p.x, p.y); dCtx.lineTo(p.x + 0.1, p.y); dCtx.stroke();
-    }
+function renderPagePreviews(){
+ pageList.innerHTML='';
 
-    function moveDraw(e) {
-        if (!isDrawing) return; 
-        e.preventDefault();
-        const p = getPos(e); 
-        dCtx.lineTo(p.x, p.y); dCtx.stroke(); 
-        currentPath.push(p);
-    }
+ renderedPages.forEach((canvas,index)=>{
+  const wrap=document.createElement('div');
+  wrap.className='page-wrap';
 
-    function endDraw() { 
-        if (isDrawing) { 
-            // Save single taps as dots
-            if (currentPath.length === 1) {
-                const p = currentPath[0];
-                currentPath.push({x: p.x + 0.1, y: p.y});
-            }
-            letterStrokes.push([...currentPath]); 
-            isDrawing = false; 
-        } 
-    }
+  if(paperPhoto&&photoVisible){
+   const img=document.createElement('img');
+   img.className='page-photo';
+   img.src=paperPhoto.src;
+   img.style.opacity=val('photo-opacity')/100;
 
-    dCanvas.addEventListener('pointerdown', startDraw); 
-    dCanvas.addEventListener('pointermove', moveDraw); 
-    dCanvas.addEventListener('pointerup', endDraw);
+   const scale=val('photo-scale')/100;
+   img.style.width=(100*scale)+'%';
+   img.style.height=(100*scale)+'%';
 
-    function saveCurrentLetter() { 
-        if(letterStrokes.length===0) return; 
-        const all=letterStrokes.flat(), 
-              minX=Math.min(...all.map(p=>p.x)), 
-              maxX=Math.max(...all.map(p=>p.x)), 
-              minY=Math.min(...all.map(p=>p.y)); 
-        const info = getDatasetInfo(globalIdx);
-        const newV = { 
-            strokes: letterStrokes.map(s=>s.map(p=>({x:p.x-minX,y:p.y-minY}))), 
-            width: Math.max(maxX-minX, 5), // Ensure dots have some width
-            relativeBaseline: minY-BASELINE_Y 
-        };
-        if (!modelData[info.char]) modelData[info.char] = [];
-        modelData[info.char][info.variantIdx] = newV;
-        globalIdx++; updateUI();
-    }
+   const dx=+val('photo-x')*100/PAGE_W;
+   const dy=+val('photo-y')*100/PAGE_H;
 
-    function prevChar() { if (globalIdx > 0) { globalIdx--; updateUI(); } }
-    function nextChar() { globalIdx++; updateUI(); }
-    function updateUI() { 
-        const info = getDatasetInfo(globalIdx); 
-        document.getElementById('char-prompt').innerText = info.char; 
-        document.getElementById('set-indicator').innerText = `SET ${info.setNum}`; 
-        updateStats(); clearCanvas(); 
-    }
+   img.style.left=`calc(50% + ${dx}%)`;
+   img.style.top=`calc(50% + ${dy}%)`;
+   img.style.transform='translate(-50%,-50%)';
+   wrap.appendChild(img);
+  }
 
-    function renderHandwriting(text) {
-        oCtx.clearRect(0, 0, oCanvas.width, oCanvas.height);
-        const wS = parseInt(document.getElementById('word-space').value);
-        const cS = parseInt(document.getElementById('char-space').value);
-        const lH = parseInt(document.getElementById('line-height').value);
-        const weight = parseInt(document.getElementById('ink-weight').value);
-        const m = 120, s = 1.3; let x = m, y = lH;
+  wrap.appendChild(canvas);
+  pageList.appendChild(wrap);
 
-        oCtx.strokeStyle = '#1e293b'; 
-        oCtx.lineWidth = weight;
+  const label=document.createElement('div');
+  label.className='page-number';
+  label.textContent=`Page ${index+1} of ${renderedPages.length}`;
+  pageList.appendChild(label);
+ });
+}
 
-        text.split('\n').forEach(line => {
-            x = m;
-            line.split(/(\s+)/).forEach(word => {
-                if (!word.trim()) { x += wS; return; }
-                let wW = 0, vars = [];
-                for (let c of word) {
-                    const pool = modelData[c];
-                    const v = pool ? pool[Math.floor(Math.random() * pool.length)] : null;
-                    vars.push(v); wW += v ? (v.width * s) + cS : 40;
-                }
-                if (x + wW > oCanvas.width - m) { x = m; y += lH; }
-                vars.forEach(v => {
-                    if (v) {
-                        drawSmoothStrokes(oCtx, v.strokes, x, y + (v.relativeBaseline * s), s);
-                        x += (v.width * s) + cS;
-                    } else { x += 40; }
-                });
-            });
-            y += lH;
-        });
-    }
+function exportPNGs(){
+ if(!renderedPages.length)renderHandwriting();
 
-    function clearCanvas() { letterStrokes = []; drawGuide(); }
-    function undoStroke() { 
-        letterStrokes.pop(); 
-        drawGuide(); 
-        dCtx.lineWidth = 3.5; dCtx.strokeStyle = '#1e293b';
-        letterStrokes.forEach(s=>{
-            dCtx.beginPath();
-            s.forEach((p,i)=>i===0?dCtx.moveTo(p.x,p.y):dCtx.lineTo(p.x,p.y));
-            dCtx.stroke();
-        }); 
-    }
-    function updateStats() { let t = 0; Object.values(modelData).forEach(v => t += v.length); document.getElementById('stat-count').innerText = `${t} variants`; }
-    function downloadModel() { const b=new Blob([JSON.stringify(modelData)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='handwriting_model.json'; a.click(); }
-    function loadModel(e) { const r=new FileReader(); r.onload=(ev)=>{modelData=JSON.parse(ev.target.result); updateStats();}; r.readAsText(e.target.files[0]); }
-    function exportPNG() { const l=document.createElement('a'); l.download='handwriting.png'; l.href=oCanvas.toDataURL('image/png'); l.click(); }
+ renderedPages.forEach((canvas,index)=>{
+  const link=document.createElement('a');
+  link.download=`handwriting-page-${index+1}.png`;
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+ });
+}
+
+const presets={
+ clean:{
+  'text-size':100,'word-space':70,'char-space':5,'line-height':280,
+  'ink-weight':4,'random-x':0,'random-y':0,'offset-mode':'letter',
+  'drift':0,'render-mode':'ink','pencil-strength':55,
+  'underline-enabled':'yes','underline-color':'black','underline-thickness':2
+ },
+ natural:{
+  'text-size':100,'word-space':70,'char-space':5,'line-height':280,
+  'ink-weight':4,'random-x':5,'random-y':5,'offset-mode':'letter',
+  'drift':8,'render-mode':'ink','pencil-strength':55,
+  'underline-enabled':'no','underline-color':'black','underline-thickness':2
+ },
+ loose:{
+  'text-size':105,'word-space':75,'char-space':7,'line-height':310,
+  'ink-weight':4,'random-x':12,'random-y':12,'offset-mode':'letter',
+  'drift':22,'render-mode':'ink','pencil-strength':55,
+  'underline-enabled':'no','underline-color':'black','underline-thickness':2
+ },
+ pencil:{
+  'text-size':100,'word-space':72,'char-space':5,'line-height':285,
+  'ink-weight':4,'random-x':6,'random-y':5,'offset-mode':'letter',
+  'drift':10,'render-mode':'pencil','pencil-strength':65,
+  'underline-enabled':'yes','underline-color':'pencil','underline-thickness':2
+ },
+ compact:{
+  'text-size':85,'word-space':55,'char-space':2,'line-height':235,
+  'ink-weight':3,'random-x':2,'random-y':2,'offset-mode':'letter',
+  'drift':4,'render-mode':'ink','pencil-strength':55,
+  'underline-enabled':'no','underline-color':'black','underline-thickness':2
+ },
+ messy:{
+  'text-size':105,'word-space':80,'char-space':8,'line-height':320,
+  'ink-weight':4,'random-x':22,'random-y':20,'offset-mode':'letter',
+  'drift':35,'render-mode':'pencil','pencil-strength':70,
+  'underline-enabled':'no','underline-color':'pencil','underline-thickness':3
+ }
+};
+
+function applyPreset(){
+ const name=val('preset');
+ const preset=presets[name];
+ if(!preset)return;
+
+ Object.entries(preset).forEach(([id,value])=>{
+  document.getElementById(id).value=value;
+ });
+
+ togglePencil();
+ syncAndRender();
+ document.getElementById('preset').value=name;
+}
+
+togglePencil();
+syncAndRender();
 </script>
 </body>
 </html>
