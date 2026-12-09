@@ -20,5 +20,13 @@
 
 ---
 
+## How to Use
+1. Open `index.html` in a browser. No install, no server, no build step.
+2. **Training Mode:** draw the character shown, hit **Save & Next** (or press `Enter`). `Ctrl+Z` undoes a stroke, `←`/`→` move between characters. **Next Set** starts another variant of the same character.
+3. **Typing Mode:** type your text, pick a preset or tweak the sliders, then **Print / Save PDF** or **Export All Page PNGs**. **Reshuffle Variation** rolls new random variants and offsets.
+4. Your model, text and settings are saved in the browser automatically. Use **Export Model** to keep a backup or move it to another device, and **Import Model** to load one.
+
+---
+
 ## Technical Overview
-This project avoids traditional neural network synthesis in favor of direct vector path manipulation. By storing the raw intent of the pen stroke rather than a static image, the engine can simulate variables like ink pressure, velocity-based line thickness, and natural baseline drift.
+This project avoids traditional neural network synthesis in favor of direct vector path manipulation. Each glyph is stored as the raw pen strokes (point lists relative to a baseline), not as an image. At render time the strokes are smoothed with quadratic curves and drawn onto 300 DPI US Letter canvases, with a random variant chosen per character plus optional per-letter or per-word offsets, baseline drift and a pencil/graphite texture. Randomness is seeded, so the same text and settings always produce the same pages until you reshuffle.

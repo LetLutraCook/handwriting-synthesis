@@ -1,42 +1,53 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Train your own handwriting stroke by stroke, then type text and render it as printable handwritten pages.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M7 22c4-10 7-12 9-8s3 6 9-6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Handwriting Studio v24.5 Pro</title>
 <style>
 :root {
  --primary:#4f46e5;--bg:#f1f5f9;--panel:#fff;
  --text:#1e293b;--muted:#64748b;--border:#e2e8f0;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;outline:none}
-body{font-family:Inter,-apple-system,sans-serif;background:var(--bg);margin:0;color:var(--text);height:100vh;display:flex;overflow:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);margin:0;color:var(--text);height:100vh;height:100dvh;display:flex;overflow:hidden}
 nav{width:230px;background:white;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1rem;z-index:10;flex-shrink:0}
 .logo{font-weight:800;color:var(--primary);margin-bottom:1.5rem;font-size:1.05rem}
 .nav-label{font-size:.65rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;display:block}
 .mode-btn{width:100%;padding:.65rem .8rem;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);font-weight:600;text-align:left;cursor:pointer;margin-bottom:.4rem;font-size:.85rem}
+.mode-btn:hover{background:#f8fafc}
 .mode-btn.active{background:#eff6ff;color:var(--primary);border-color:#dbeafe}
-main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh}
-header{padding:.75rem 1.5rem;background:white;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
-.status-badge{background:#f1f5f9;padding:4px 10px;border-radius:20px;font-size:.75rem;color:var(--muted)}
+main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh;height:100dvh}
+header{padding:.75rem 1.5rem;background:white;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.status-badge{background:#f1f5f9;padding:4px 10px;border-radius:20px;font-size:.75rem;color:var(--muted);white-space:nowrap}
+.status-badge.warn{background:#fef2f2;color:#b91c1c}
 .content-area{flex:1;padding:1rem;overflow-y:auto;display:flex;justify-content:center;align-items:flex-start}
 .stage{width:100%;max-width:1100px;display:none}
 .stage.active{display:block}
 .panel{background:white;border:1px solid var(--border);border-radius:16px;padding:1rem;margin-bottom:1rem}
 .canvas-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1rem}
 .char-display{font-size:2.5rem;font-weight:800;color:var(--primary)}
-#drawCanvas{background:#fafafa;border:2px solid var(--border);border-radius:12px;width:100%;height:320px;touch-action:none;cursor:crosshair}
+#drawCanvas{display:block;background:#fafafa;border:2px solid var(--border);border-radius:12px;width:100%;height:320px;touch-action:none;cursor:crosshair}
 .btn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:1rem}
 .btn{padding:.65rem;border-radius:10px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:white;font-size:.85rem;color:var(--text)}
+.btn:hover{background:#f8fafc}
+.btn:disabled{opacity:.55;cursor:progress}
 .btn-primary{background:var(--primary);color:white;border-color:var(--primary)}
+.btn-primary:hover{background:#4338ca}
 .btn-danger{color:#dc2626;border-color:#fecaca}
-textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:1rem;min-height:100px;font-size:.95rem;margin-bottom:1rem;resize:vertical}
+.btn-danger:hover{background:#fef2f2}
+textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:1rem;min-height:100px;font:inherit;font-size:.95rem;margin-bottom:1rem;resize:vertical}
 .settings-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1rem;background:white;padding:1rem;border-radius:12px;border:1px solid var(--border);margin-bottom:1rem}
 .input-group{display:flex;flex-direction:column;gap:5px;min-width:0}
 .input-group label{font-size:.72rem;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
 input[type=range]{width:100%;accent-color:var(--primary)}
-select{padding:.55rem;border:1px solid var(--border);border-radius:8px;background:white;width:100%}
+input[type=range]:disabled{opacity:.4}
+select{padding:.55rem;border:1px solid var(--border);border-radius:8px;background:white;width:100%;font:inherit;font-size:.85rem}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
 .toolbar .btn{flex:1;min-width:130px}
 .page-list{display:flex;flex-direction:column;align-items:center;gap:1.2rem}
@@ -45,16 +56,20 @@ select{padding:.55rem;border:1px solid var(--border);border-radius:8px;backgroun
 .page-photo{position:absolute;z-index:1;max-width:none;max-height:none;pointer-events:none}
 .page-number{font-size:.75rem;color:var(--muted);margin-top:-.8rem}
 .small-note{font-size:.75rem;color:var(--muted);line-height:1.5}
+.warn-note{font-size:.78rem;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:.6rem .8rem;line-height:1.5;word-break:break-word}
+kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--border);border-radius:4px;padding:0 4px}
 .hidden{display:none!important}
 .section-title{margin:1.2rem 0 .65rem;font-size:.95rem}
 
 .training-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:1rem;align-items:start}
 .training-main{min-width:0}
-.glyph-sidebar{background:white;border:1px solid var(--border);border-radius:16px;padding:1rem;position:sticky;top:0;max-height:calc(100vh - 125px);display:flex;flex-direction:column;min-height:300px}
+.glyph-sidebar{background:white;border:1px solid var(--border);border-radius:16px;padding:1rem;position:sticky;top:0;max-height:calc(100vh - 125px);max-height:calc(100dvh - 125px);display:flex;flex-direction:column;min-height:300px}
 .sidebar-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:.7rem}
 .sidebar-heading h3{margin:0;font-size:.95rem}
+.sidebar-input{width:100%;padding:.6rem;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;font:inherit;font-size:.85rem}
 .glyph-list{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0}
-.glyph-entry{border:1px solid var(--border);border-radius:10px;padding:8px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:9px;align-items:center;cursor:pointer;background:white;text-align:left;color:var(--text);width:100%}
+.glyph-entry{border:1px solid var(--border);border-radius:10px;padding:8px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:9px;align-items:center;cursor:pointer;background:white;text-align:left;color:var(--text);width:100%;font:inherit}
+.glyph-entry:hover{border-color:#c7d2fe}
 .glyph-entry.selected{border-color:var(--primary);background:#eef2ff}
 .glyph-preview{width:76px;height:64px;background:#fafafa;border:1px solid var(--border);border-radius:7px}
 .glyph-info{min-width:0}
@@ -65,7 +80,7 @@ select{padding:.55rem;border:1px solid var(--border);border-radius:8px;backgroun
 .check-option{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;color:var(--muted)}
 @media(max-width:900px){.training-layout{grid-template-columns:minmax(0,1fr) 240px}}
 @media(max-width:700px){
- body{display:block;overflow:auto}
+ body{display:block;overflow:auto;height:auto}
  nav{width:100%;height:auto;border-right:0;border-bottom:1px solid var(--border);padding:.7rem}
  .logo{margin-bottom:.5rem}
  .nav-group{display:flex;flex-wrap:wrap;gap:5px}
@@ -78,7 +93,7 @@ select{padding:.55rem;border:1px solid var(--border);border-radius:8px;backgroun
 }
 @media print{
  @page{size:letter;margin:0}
- body{display:block;background:white;overflow:visible}
+ body{display:block;background:white;overflow:visible;height:auto}
  nav,header,.no-print,.page-number{display:none!important}
  main,.content-area,.stage{display:block!important;height:auto;overflow:visible;padding:0;margin:0;max-width:none}
  #tab-training{display:none!important}
@@ -94,24 +109,27 @@ select{padding:.55rem;border:1px solid var(--border);border-radius:8px;backgroun
 </head>
 <body>
 
-<nav class="no-print">
+<nav class="no-print" aria-label="Main">
  <div class="logo">Studio v24.5 Pro</div>
  <div class="nav-group">
   <span class="nav-label">Workspace</span>
-  <button class="mode-btn active" id="btn-train" onclick="switchTab('training')">Training Mode</button>
-  <button class="mode-btn" id="btn-type" onclick="switchTab('typing')">Typing Mode</button>
+  <button type="button" class="mode-btn active" id="btn-train" aria-pressed="true" onclick="switchTab('training')">Training Mode</button>
+  <button type="button" class="mode-btn" id="btn-type" aria-pressed="false" onclick="switchTab('typing')">Typing Mode</button>
  </div>
  <div class="nav-group">
   <span class="nav-label">Library</span>
-  <button class="mode-btn" onclick="document.getElementById('fileInput').click()">Import Model</button>
-  <button class="mode-btn" onclick="downloadModel()">Export Model</button>
+  <button type="button" class="mode-btn" onclick="document.getElementById('fileInput').click()">Import Model</button>
+  <button type="button" class="mode-btn" onclick="downloadModel()">Export Model</button>
  </div>
 </nav>
 
 <main>
 <header class="no-print">
  <div id="breadcrumb" style="font-weight:700">Training</div>
- <div id="stat-count" class="status-badge">0 variants</div>
+ <div style="display:flex;gap:6px">
+  <div id="save-status" class="status-badge hidden" role="status"></div>
+  <div id="stat-count" class="status-badge">0 variants</div>
+ </div>
 </header>
 
 <div class="content-area">
@@ -123,51 +141,52 @@ select{padding:.55rem;border:1px solid var(--border);border-radius:8px;backgroun
     <div class="canvas-header">
      <div>
       <div id="set-indicator" style="font-size:.65rem;font-weight:800;color:var(--muted)">SET 1</div>
-      <div id="char-prompt" class="char-display">A</div>
+      <div id="char-prompt" class="char-display" aria-live="polite">A</div>
      </div>
-     <label style="font-size:.75rem"><input type="checkbox" id="set-trail" checked onchange="drawGuide()"> Trail</label>
+     <label style="font-size:.75rem"><input type="checkbox" id="set-trail" checked> Trail</label>
     </div>
 
     <div class="training-options">
      <label class="check-option">
-      <input type="checkbox" id="typed-reference" onchange="drawGuide()">
+      <input type="checkbox" id="typed-reference">
       Show typed font reference
      </label>
      <label class="check-option">
-      <input type="checkbox" id="show-baseline" checked onchange="drawGuide()">
+      <input type="checkbox" id="show-baseline" checked>
       Show baseline
      </label>
     </div>
 
-    <canvas id="drawCanvas"></canvas>
+    <canvas id="drawCanvas" aria-label="Drawing area for the current character"></canvas>
 
     <div class="btn-row">
-     <button class="btn" onclick="undoStroke()">Undo</button>
-     <button class="btn" onclick="clearCanvas()">Clear</button>
-     <button class="btn btn-primary" onclick="saveCurrentLetter()">Save & Next</button>
+     <button type="button" class="btn" onclick="undoStroke()">Undo</button>
+     <button type="button" class="btn" onclick="clearCanvas()">Clear</button>
+     <button type="button" class="btn btn-primary" onclick="saveCurrentLetter()">Save &amp; Next</button>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-     <button class="btn" onclick="prevChar()">Previous</button>
-     <button class="btn" onclick="nextChar()">Skip</button>
+     <button type="button" class="btn" onclick="prevChar()">Previous</button>
+     <button type="button" class="btn" onclick="nextChar()">Skip</button>
     </div>
 
     <div style="display:flex;gap:8px;margin-top:8px">
-     <button class="btn" style="flex:1" onclick="newVariant()">Next Set</button>
-     <button class="btn btn-danger" style="flex:1" onclick="deleteCurrentEntry()">Delete Current Entry</button>
+     <button type="button" class="btn" style="flex:1" onclick="newVariant()">Next Set</button>
+     <button type="button" class="btn btn-danger" style="flex:1" onclick="deleteCurrentEntry()">Delete Current Entry</button>
     </div>
 
-    <p class="small-note">Select a saved glyph in the library to load it for editing. Saving an edited glyph replaces that specific set entry.</p>
+    <p class="small-note">Select a saved glyph in the library to load it for editing. Saving an edited glyph replaces that specific set entry. Your model is saved in this browser automatically; use Export Model for a backup.<br>
+    Shortcuts: <kbd>Enter</kbd> save &amp; next · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>←</kbd> / <kbd>→</kbd> previous / skip</p>
    </div>
   </div>
 
-  <aside class="glyph-sidebar">
+  <aside class="glyph-sidebar" aria-label="Glyph library">
    <div class="sidebar-heading">
     <h3>Glyph Library</h3>
     <span id="sidebar-count" class="status-badge">0</span>
    </div>
-   <input id="glyph-search" type="search" placeholder="Search characters..." oninput="renderGlyphLibrary()" style="width:100%;padding:.6rem;border:1px solid var(--border);border-radius:8px;margin-bottom:10px">
-   <select id="glyph-filter" onchange="renderGlyphLibrary()" style="margin-bottom:10px">
+   <input id="glyph-search" class="sidebar-input" type="search" placeholder="Search characters..." aria-label="Search characters" oninput="renderGlyphLibrary()">
+   <select id="glyph-filter" aria-label="Filter by set" onchange="renderGlyphLibrary()" style="margin-bottom:10px">
     <option value="all">All sets</option>
    </select>
    <div id="glyph-list" class="glyph-list">
@@ -178,14 +197,14 @@ select{padding:.55rem;border:1px solid var(--border);border-radius:8px;backgroun
 </div>
 
 <div id="tab-typing" class="stage">
-<div class="panel no-print">
-<textarea id="textInput" placeholder="Type here to test your handwriting..." oninput="renderHandwriting()"></textarea>
+<div id="typing-controls" class="panel no-print">
+<textarea id="textInput" aria-label="Text to render" placeholder="Type here to test your handwriting..."></textarea>
 
 <h4 class="section-title">Presets</h4>
 <div class="settings-bar">
  <div class="input-group">
-  <label>Handwriting Preset</label>
-  <select id="preset" onchange="applyPreset()">
+  <label for="preset">Handwriting Preset</label>
+  <select id="preset">
    <option value="custom">Custom</option>
    <option value="clean">Clean / Consistent</option>
    <option value="natural" selected>Natural Handwriting</option>
@@ -197,141 +216,143 @@ select{padding:.55rem;border:1px solid var(--border);border-radius:8px;backgroun
  </div>
 </div>
 
-<h4 class="section-title">Spacing & Size</h4>
+<h4 class="section-title">Spacing &amp; Size</h4>
 <div class="settings-bar">
  <div class="input-group">
-  <label>Text Size <output id="text-size-val">100%</output></label>
-  <input type="range" id="text-size" min="50" max="180" value="100" oninput="syncAndRender()">
+  <label for="text-size">Text Size <output id="text-size-val" for="text-size"></output></label>
+  <input type="range" id="text-size" min="50" max="180" value="100">
  </div>
  <div class="input-group">
-  <label>Word Space <output id="word-space-val">70</output></label>
-  <input type="range" id="word-space" min="20" max="150" value="70" oninput="syncAndRender()">
+  <label for="word-space">Word Space <output id="word-space-val" for="word-space"></output></label>
+  <input type="range" id="word-space" min="20" max="150" value="70">
  </div>
  <div class="input-group">
-  <label>Character Space <output id="char-space-val">5</output></label>
-  <input type="range" id="char-space" min="-10" max="40" value="5" oninput="syncAndRender()">
+  <label for="char-space">Character Space <output id="char-space-val" for="char-space"></output></label>
+  <input type="range" id="char-space" min="-10" max="40" value="5">
  </div>
  <div class="input-group">
-  <label>Line Height <output id="line-height-val">280</output></label>
-  <input type="range" id="line-height" min="100" max="600" value="280" oninput="syncAndRender()">
+  <label for="line-height">Line Height <output id="line-height-val" for="line-height"></output></label>
+  <input type="range" id="line-height" min="100" max="600" value="280">
  </div>
  <div class="input-group">
-  <label>Stroke Weight <output id="ink-weight-val">4</output></label>
-  <input type="range" id="ink-weight" min="1" max="10" value="4" oninput="syncAndRender()">
+  <label for="ink-weight">Stroke Weight <output id="ink-weight-val" for="ink-weight"></output></label>
+  <input type="range" id="ink-weight" min="1" max="10" value="4">
  </div>
 </div>
 
 <h4 class="section-title">Natural Variation</h4>
 <div class="settings-bar">
  <div class="input-group">
-  <label>Random X Offset <output id="random-x-val">0 px</output></label>
-  <input type="range" id="random-x" min="0" max="60" value="0" oninput="syncAndRender()">
+  <label for="random-x">Random X Offset <output id="random-x-val" for="random-x"></output></label>
+  <input type="range" id="random-x" min="0" max="60" value="0">
  </div>
  <div class="input-group">
-  <label>Random Y Offset <output id="random-y-val">0 px</output></label>
-  <input type="range" id="random-y" min="0" max="60" value="0" oninput="syncAndRender()">
+  <label for="random-y">Random Y Offset <output id="random-y-val" for="random-y"></output></label>
+  <input type="range" id="random-y" min="0" max="60" value="0">
  </div>
  <div class="input-group">
-  <label>Apply Offsets To</label>
-  <select id="offset-mode" onchange="syncAndRender()">
+  <label for="offset-mode">Apply Offsets To</label>
+  <select id="offset-mode">
    <option value="letter">Each Letter</option>
    <option value="word">Each Word</option>
   </select>
  </div>
  <div class="input-group">
-  <label>Line Drift <output id="drift-val">0 px</output></label>
-  <input type="range" id="drift" min="0" max="80" value="0" oninput="syncAndRender()">
+  <label for="drift">Line Drift <output id="drift-val" for="drift"></output></label>
+  <input type="range" id="drift" min="0" max="80" value="0">
  </div>
 </div>
 
 <h4 class="section-title">Page Layout</h4>
 <div class="settings-bar">
  <div class="input-group">
-  <label>Top Margin <output id="margin-top-val">0.55 in</output></label>
-  <input type="range" id="margin-top" min=".2" max="1.5" step=".05" value=".55" oninput="syncAndRender()">
+  <label for="margin-top">Top Margin <output id="margin-top-val" for="margin-top"></output></label>
+  <input type="range" id="margin-top" min=".2" max="1.5" step=".05" value=".55">
  </div>
  <div class="input-group">
-  <label>Bottom Margin <output id="margin-bottom-val">0.55 in</output></label>
-  <input type="range" id="margin-bottom" min=".2" max="1.5" step=".05" value=".55" oninput="syncAndRender()">
+  <label for="margin-bottom">Bottom Margin <output id="margin-bottom-val" for="margin-bottom"></output></label>
+  <input type="range" id="margin-bottom" min=".2" max="1.5" step=".05" value=".55">
  </div>
  <div class="input-group">
-  <label>Left Margin <output id="margin-left-val">0.55 in</output></label>
-  <input type="range" id="margin-left" min=".2" max="1.5" step=".05" value=".55" oninput="syncAndRender()">
+  <label for="margin-left">Left Margin <output id="margin-left-val" for="margin-left"></output></label>
+  <input type="range" id="margin-left" min=".2" max="1.5" step=".05" value=".55">
  </div>
  <div class="input-group">
-  <label>Right Margin <output id="margin-right-val">0.55 in</output></label>
-  <input type="range" id="margin-right" min=".2" max="1.5" step=".05" value=".55" oninput="syncAndRender()">
+  <label for="margin-right">Right Margin <output id="margin-right-val" for="margin-right"></output></label>
+  <input type="range" id="margin-right" min=".2" max="1.5" step=".05" value=".55">
  </div>
 </div>
 
-<h4 class="section-title">Rendering & Underline</h4>
+<h4 class="section-title">Rendering &amp; Underline</h4>
 <div class="settings-bar">
  <div class="input-group">
-  <label>Writing Tool</label>
-  <select id="render-mode" onchange="togglePencil();renderHandwriting()">
+  <label for="render-mode">Writing Tool</label>
+  <select id="render-mode">
    <option value="ink">Ink</option>
    <option value="pencil">Pencil / Graphite</option>
   </select>
  </div>
  <div class="input-group">
-  <label>Pencil Texture <output id="pencil-strength-val">55%</output></label>
-  <input type="range" id="pencil-strength" min="0" max="100" value="55" oninput="syncAndRender()">
+  <label for="pencil-strength">Pencil Texture <output id="pencil-strength-val" for="pencil-strength"></output></label>
+  <input type="range" id="pencil-strength" min="0" max="100" value="55">
  </div>
  <div class="input-group">
-  <label>Underline</label>
-  <select id="underline-enabled" onchange="renderHandwriting()">
+  <label for="underline-enabled">Underline</label>
+  <select id="underline-enabled">
    <option value="no">Disabled</option>
    <option value="yes">Under Each Line</option>
   </select>
  </div>
  <div class="input-group">
-  <label>Underline Color</label>
-  <select id="underline-color" onchange="renderHandwriting()">
+  <label for="underline-color">Underline Color</label>
+  <select id="underline-color">
    <option value="black">Black</option>
    <option value="pencil">Pencil / Graphite</option>
   </select>
  </div>
  <div class="input-group">
-  <label>Underline Thickness <output id="underline-thickness-val">2</output></label>
-  <input type="range" id="underline-thickness" min="1" max="12" value="2" oninput="syncAndRender()">
+  <label for="underline-thickness">Underline Thickness <output id="underline-thickness-val" for="underline-thickness"></output></label>
+  <input type="range" id="underline-thickness" min="1" max="12" value="2">
  </div>
 </div>
 
 <h4 class="section-title">Paper Alignment</h4>
 <div class="settings-bar">
  <div class="input-group">
-  <label>Paper Photograph</label>
+  <label for="photo-input">Paper Photograph</label>
   <input type="file" id="photo-input" accept="image/*" onchange="loadPaperPhoto(event)">
  </div>
  <div class="input-group">
-  <label>Overlay Opacity <output id="photo-opacity-val">45%</output></label>
-  <input type="range" id="photo-opacity" min="0" max="100" value="45" oninput="syncAndRender()">
+  <label for="photo-opacity">Overlay Opacity <output id="photo-opacity-val" for="photo-opacity"></output></label>
+  <input type="range" id="photo-opacity" min="0" max="100" value="45">
  </div>
  <div class="input-group">
-  <label>Photo Scale <output id="photo-scale-val">100%</output></label>
-  <input type="range" id="photo-scale" min="50" max="200" value="100" oninput="syncAndRender()">
+  <label for="photo-scale">Photo Scale <output id="photo-scale-val" for="photo-scale"></output></label>
+  <input type="range" id="photo-scale" min="50" max="200" value="100">
  </div>
  <div class="input-group">
-  <label>Horizontal Position <output id="photo-x-val">0</output></label>
-  <input type="range" id="photo-x" min="-1000" max="1000" value="0" oninput="syncAndRender()">
+  <label for="photo-x">Horizontal Position <output id="photo-x-val" for="photo-x"></output></label>
+  <input type="range" id="photo-x" min="-1000" max="1000" value="0">
  </div>
  <div class="input-group">
-  <label>Vertical Position <output id="photo-y-val">0</output></label>
-  <input type="range" id="photo-y" min="-1000" max="1000" value="0" oninput="syncAndRender()">
+  <label for="photo-y">Vertical Position <output id="photo-y-val" for="photo-y"></output></label>
+  <input type="range" id="photo-y" min="-1000" max="1000" value="0">
  </div>
  <div class="input-group">
-  <label>Overlay Controls</label>
-  <button class="btn" onclick="togglePhoto()">Show / Hide Photo</button>
-  <button class="btn" onclick="clearPaperPhoto()">Remove Photo</button>
+  <span class="nav-label" style="margin:0;font-size:.72rem;text-transform:none">Overlay Controls</span>
+  <button type="button" class="btn" onclick="togglePhoto()">Show / Hide Photo</button>
+  <button type="button" class="btn" onclick="clearPaperPhoto()">Remove Photo</button>
  </div>
 </div>
 
 <p class="small-note">The photograph is an alignment guide only. It is not included in exported PNGs or printed PDFs.</p>
 
 <div class="toolbar">
- <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
- <button class="btn" onclick="exportPNGs()">Export All Page PNGs</button>
+ <button type="button" class="btn btn-primary" onclick="printPages()">Print / Save PDF</button>
+ <button type="button" class="btn" id="export-png-btn" onclick="exportPNGs()">Export All Page PNGs</button>
+ <button type="button" class="btn" onclick="reshuffle()" title="Pick new random glyph variants and offsets">Reshuffle Variation</button>
 </div>
+<div id="missing-glyphs" class="warn-note hidden" role="status"></div>
 </div>
 
 <div id="page-list" class="page-list"></div>
@@ -344,794 +365,38 @@ select{padding:.55rem;border:1px solid var(--border);border-radius:8px;backgroun
 <input type="file" id="fileInput" class="hidden" accept=".json,application/json" onchange="loadModel(event)">
 
 <script>
+'use strict';
+
 const alphabet=Array.from(new Set(
  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"+
  ".,?!:;-'\"()[]{}<>/@#&%+=_*\\|~`^$"+
  "–—−“”‘’…"
 ));
 
+/* If a character has no trained glyph, these look-alikes are tried in order. */
+const FALLBACKS={
+ '"':['“','”'],'“':['"','”'],'”':['"','“'],
+ "'":['’','‘'],'‘':["'",'’'],'’':["'",'‘'],
+ '-':['–','−'],'–':['-','—','−'],'—':['–','-'],'−':['-','–']
+};
+
 const BASELINE_Y=240;
 const PAGE_W=2550,PAGE_H=3300,DPI=300;
 const SCALE=1.3;
-
-let globalIdx=0;
-let modelData={};
-let letterStrokes=[];
-let isDrawing=false;
-let currentPath=[];
-let paperPhoto=null;
-let photoVisible=true;
-let renderedPages=[];
-let selectedEntry=null;
-
-const dCanvas=document.getElementById('drawCanvas');
-const dCtx=dCanvas.getContext('2d');
-const textInput=document.getElementById('textInput');
-const pageList=document.getElementById('page-list');
-
-function setupDrawingCanvas(){
- const dpr=window.devicePixelRatio||1;
- const rect=dCanvas.getBoundingClientRect();
- dCanvas.width=Math.max(1,rect.width*dpr);
- dCanvas.height=Math.max(1,rect.height*dpr);
- dCtx.setTransform(dpr,0,0,dpr,0,0);
-}
-
-setupDrawingCanvas();
-
-window.addEventListener('resize',()=>{
- setupDrawingCanvas();
- drawGuide();
-});
-
-function switchTab(tab){
- document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
- document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
- document.getElementById('tab-'+tab).classList.add('active');
- document.getElementById(tab==='training'?'btn-train':'btn-type').classList.add('active');
- if(tab==='typing')renderHandwriting();
- document.getElementById('breadcrumb').innerText=tab[0].toUpperCase()+tab.slice(1);
-}
-
-function getDatasetInfo(idx){
- const safe=Math.max(0,idx);
- return{
-  setNum:Math.floor(safe/alphabet.length)+1,
-  char:alphabet[safe%alphabet.length],
-  charIdx:safe%alphabet.length,
-  variantIdx:Math.floor(safe/alphabet.length)
- };
-}
-
-function getEntryIndex(char,variantIdx){
- const charIdx=alphabet.indexOf(char);
- if(charIdx<0)return -1;
- return variantIdx*alphabet.length+charIdx;
-}
-
-function drawSmoothStrokes(ctx,strokes,ox,oy,scale){
- ctx.lineCap='round';
- ctx.lineJoin='round';
- ctx.beginPath();
-
- strokes.forEach(stroke=>{
-  if(!stroke.length)return;
-  if(stroke.length===1){
-   ctx.moveTo(stroke[0].x*scale+ox,stroke[0].y*scale+oy);
-   ctx.lineTo(stroke[0].x*scale+ox+.1,stroke[0].y*scale+oy);
-   return;
-  }
-  ctx.moveTo(stroke[0].x*scale+ox,stroke[0].y*scale+oy);
-
-  for(let i=1;i<stroke.length-2;i++){
-   const xc=(stroke[i].x+stroke[i+1].x)/2;
-   const yc=(stroke[i].y+stroke[i+1].y)/2;
-   ctx.quadraticCurveTo(
-    stroke[i].x*scale+ox,stroke[i].y*scale+oy,
-    xc*scale+ox,yc*scale+oy
-   );
-  }
-
-  if(stroke.length>2){
-   const last=stroke.length-1;
-   ctx.quadraticCurveTo(
-    stroke[last-1].x*scale+ox,stroke[last-1].y*scale+oy,
-    stroke[last].x*scale+ox,stroke[last].y*scale+oy
-   );
-  }
- });
- ctx.stroke();
-}
-
-function drawGuide(){
- const r=dCanvas.getBoundingClientRect();
- dCtx.clearRect(0,0,r.width,r.height);
- const info=getDatasetInfo(globalIdx);
-
- if(document.getElementById('show-baseline').checked){
-  dCtx.save();
-  dCtx.setLineDash([5,8]);
-  dCtx.strokeStyle='#cbd5e1';
-  dCtx.lineWidth=1.5;
-  dCtx.beginPath();
-  dCtx.moveTo(0,BASELINE_Y);
-  dCtx.lineTo(r.width,BASELINE_Y);
-  dCtx.stroke();
-  dCtx.restore();
- }
-
- if(document.getElementById('typed-reference').checked){
-  drawTypedReference(info.char,r);
- }else if(document.getElementById('set-trail').checked){
-  drawPreviousVariant(info.char,r);
- }
-
- if(letterStrokes.length){
-  dCtx.save();
-  dCtx.strokeStyle='#1e293b';
-  dCtx.lineWidth=3.5;
-  dCtx.lineCap='round';
-  dCtx.lineJoin='round';
-  letterStrokes.forEach(stroke=>{
-   dCtx.beginPath();
-   stroke.forEach((p,i)=>{
-    if(i===0)dCtx.moveTo(p.x,p.y);
-    else dCtx.lineTo(p.x,p.y);
-   });
-   dCtx.stroke();
-  });
-  dCtx.restore();
- }
-}
-
-function drawTypedReference(char,r){
- dCtx.save();
- dCtx.globalAlpha=.45;
- dCtx.fillStyle='#64748b';
- dCtx.textAlign='center';
- dCtx.textBaseline='alphabetic';
- dCtx.font='400 180px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
- const display=char===' '?'␣':char;
- dCtx.fillText(display,r.width/2,BASELINE_Y);
- dCtx.restore();
-}
-
-function drawPreviousVariant(char,r){
- const variants=modelData[char]||[];
- const valid=variants.filter(Boolean);
- if(!valid.length)return;
-
- const v=valid[valid.length-1];
- dCtx.save();
- dCtx.globalAlpha=.17;
- dCtx.strokeStyle='#4f46e5';
- dCtx.lineWidth=2.5;
- const scale=.8;
- const ox=30;
- const oy=BASELINE_Y+v.relativeBaseline;
- drawSmoothStrokes(dCtx,v.strokes,ox,oy,scale);
- dCtx.restore();
-}
-
-function getPos(e){
- const r=dCanvas.getBoundingClientRect();
- return{x:e.clientX-r.left,y:e.clientY-r.top};
-}
-
-function startDraw(e){
- e.preventDefault();
- isDrawing=true;
- const p=getPos(e);
- currentPath=[p];
-
- dCtx.lineWidth=3.5;
- dCtx.lineCap='round';
- dCtx.strokeStyle='#1e293b';
- dCtx.beginPath();
- dCtx.moveTo(p.x,p.y);
- dCtx.lineTo(p.x+.1,p.y);
- dCtx.stroke();
- dCanvas.setPointerCapture(e.pointerId);
-}
-
-function moveDraw(e){
- if(!isDrawing)return;
- e.preventDefault();
- const p=getPos(e);
- dCtx.lineTo(p.x,p.y);
- dCtx.stroke();
- currentPath.push(p);
-}
-
-function endDraw(){
- if(!isDrawing)return;
- if(currentPath.length===1){
-  const p=currentPath[0];
-  currentPath.push({x:p.x+.1,y:p.y});
- }
- letterStrokes.push([...currentPath]);
- isDrawing=false;
-}
-
-dCanvas.addEventListener('pointerdown',startDraw);
-dCanvas.addEventListener('pointermove',moveDraw);
-dCanvas.addEventListener('pointerup',endDraw);
-dCanvas.addEventListener('pointercancel',endDraw);
-
-function saveCurrentLetter(){
- if(!letterStrokes.length)return;
-
- const all=letterStrokes.flat();
- const minX=Math.min(...all.map(p=>p.x));
- const maxX=Math.max(...all.map(p=>p.x));
- const minY=Math.min(...all.map(p=>p.y));
- const info=getDatasetInfo(globalIdx);
-
- const newV={
-  strokes:letterStrokes.map(s=>s.map(p=>({
-   x:p.x-minX,
-   y:p.y-minY
-  }))),
-  width:Math.max(maxX-minX,5),
-  relativeBaseline:minY-BASELINE_Y
- };
-
- if(!modelData[info.char])modelData[info.char]=[];
- modelData[info.char][info.variantIdx]=newV;
-
- selectedEntry={char:info.char,variantIdx:info.variantIdx};
- globalIdx++;
- updateUI();
-}
-
-function prevChar(){
- if(globalIdx>0){
-  globalIdx--;
-  updateUI();
- }
-}
-
-function nextChar(){
- globalIdx++;
- updateUI();
-}
-
-function newVariant(){
- const info=getDatasetInfo(globalIdx);
- const nextSet=info.variantIdx+1;
- globalIdx=nextSet*alphabet.length+info.charIdx;
- updateUI();
-}
-
-function updateUI(){
- const info=getDatasetInfo(globalIdx);
- document.getElementById('char-prompt').innerText=info.char===' '?'SPACE':info.char;
- document.getElementById('set-indicator').innerText='SET '+info.setNum+' · INDEX '+info.variantIdx;
- updateStats();
- clearCanvas();
- renderGlyphLibrary();
-}
-
-function clearCanvas(){
- letterStrokes=[];
- drawGuide();
-}
-
-function undoStroke(){
- letterStrokes.pop();
- drawGuide();
-}
-
-function loadEntry(char,variantIdx){
- const variants=modelData[char]||[];
- const entry=variants[variantIdx];
- if(!entry)return;
-
- globalIdx=getEntryIndex(char,variantIdx);
- selectedEntry={char,variantIdx};
-
- letterStrokes=entry.strokes.map(stroke=>stroke.map(p=>({
-  x:p.x+35,
-  y:p.y+BASELINE_Y+entry.relativeBaseline
- })));
-
- updateUI();
-}
-
-function deleteCurrentEntry(){
- const info=getDatasetInfo(globalIdx);
- const variants=modelData[info.char];
- if(!variants||!variants[info.variantIdx])return;
-
- if(!confirm('Delete '+JSON.stringify(info.char)+' from Set '+info.setNum+'?'))return;
-
- delete variants[info.variantIdx];
-
- if(variants.every(v=>!v))delete modelData[info.char];
-
- letterStrokes=[];
- selectedEntry=null;
- updateUI();
-}
-
-function updateStats(){
- let total=0;
- Object.values(modelData).forEach(v=>{
-  if(Array.isArray(v))total+=v.filter(Boolean).length;
- });
- document.getElementById('stat-count').innerText=total+' variants';
- document.getElementById('sidebar-count').innerText=total;
-}
-
-function renderGlyphLibrary(){
- const list=document.getElementById('glyph-list');
- const search=document.getElementById('glyph-search').value.toLowerCase();
- const filter=document.getElementById('glyph-filter').value;
-
- list.innerHTML='';
-
- const entries=[];
- Object.entries(modelData).forEach(([char,variants])=>{
-  if(!Array.isArray(variants))return;
-
-  variants.forEach((entry,variantIdx)=>{
-   if(!entry)return;
-   const setNum=variantIdx+1;
-   const label=char===' '?'space':char;
-
-   if(search&&!label.toLowerCase().includes(search)&&!String(setNum).includes(search))return;
-   if(filter!=='all'&&Number(filter)!==setNum)return;
-
-   entries.push({char,variantIdx,entry,setNum});
-  });
- });
-
- entries.sort((a,b)=>{
-  const charOrder=alphabet.indexOf(a.char)-alphabet.indexOf(b.char);
-  return charOrder||a.variantIdx-b.variantIdx;
- });
-
- const filterEl=document.getElementById('glyph-filter');
- const previous=filterEl.value;
- const allSets=[...new Set(
-  Object.values(modelData).flatMap(v=>
-   Array.isArray(v)?v.map((entry,index)=>entry?index+1:null).filter(Boolean):[]
-  )
- )].sort((a,b)=>a-b);
-
- filterEl.innerHTML='<option value="all">All sets</option>';
- allSets.forEach(set=>{
-  const option=document.createElement('option');
-  option.value=String(set);
-  option.textContent='Set '+set;
-  filterEl.appendChild(option);
- });
- if([...filterEl.options].some(o=>o.value===previous))filterEl.value=previous;
-
- if(!entries.length){
-  list.innerHTML='<div class="sidebar-empty">No matching saved glyphs. Train a character or change the search/filter.</div>';
-  return;
- }
-
- entries.forEach(item=>{
-  const button=document.createElement('button');
-  button.type='button';
-  button.className='glyph-entry';
-
-  if(selectedEntry&&selectedEntry.char===item.char&&selectedEntry.variantIdx===item.variantIdx){
-   button.classList.add('selected');
-  }
-
-  const preview=document.createElement('canvas');
-  preview.className='glyph-preview';
-  preview.width=152;
-  preview.height=128;
-
-  drawEntryPreview(preview,item.entry);
-
-  const info=document.createElement('div');
-  info.className='glyph-info';
-
-  const strong=document.createElement('strong');
-  strong.textContent=item.char===' '?'Space':item.char;
-
-  const setText=document.createElement('span');
-  setText.textContent='Set '+item.setNum+' · '+item.entry.strokes.length+' strokes';
-
-  const action=document.createElement('span');
-  action.textContent='Tap to edit';
-
-  info.append(strong,setText,action);
-  button.append(preview,info);
-
-  button.onclick=()=>loadEntry(item.char,item.variantIdx);
-  list.appendChild(button);
- });
-}
-
-function drawEntryPreview(canvas,entry){
- const ctx=canvas.getContext('2d');
- ctx.clearRect(0,0,canvas.width,canvas.height);
- ctx.fillStyle='#fafafa';
- ctx.fillRect(0,0,canvas.width,canvas.height);
-
- const scale=Math.min(1.1,100/Math.max(1,entry.width));
- const ox=12;
- const oy=22+Math.max(0,-entry.relativeBaseline*scale);
-
- ctx.save();
- ctx.strokeStyle='#1e293b';
- ctx.lineWidth=3;
- drawSmoothStrokes(ctx,entry.strokes,ox,oy,scale);
- ctx.restore();
-}
-
-function downloadModel(){
- const b=new Blob([JSON.stringify(modelData)],{type:'application/json'});
- const a=document.createElement('a');
- const url=URL.createObjectURL(b);
- a.href=url;
- a.download='handwriting_model.json';
- a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-function loadModel(e){
- const file=e.target.files[0];
- if(!file)return;
-
- const r=new FileReader();
- r.onload=ev=>{
-  try{
-   const parsed=JSON.parse(ev.target.result);
-   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error();
-   modelData=parsed;
-   selectedEntry=null;
-   updateStats();
-   drawGuide();
-   renderGlyphLibrary();
-  }catch(err){
-   alert('Could not read model file.');
-  }
- };
- r.readAsText(file);
- e.target.value='';
-}
-
-function val(id){return document.getElementById(id).value}
-
-function syncAndRender(){
- const pairs=[
-  ['text-size','text-size-val','%'],
-  ['word-space','word-space-val',''],
-  ['char-space','char-space-val',''],
-  ['line-height','line-height-val',''],
-  ['ink-weight','ink-weight-val',''],
-  ['random-x','random-x-val',' px'],
-  ['random-y','random-y-val',' px'],
-  ['drift','drift-val',' px'],
-  ['pencil-strength','pencil-strength-val','%'],
-  ['underline-thickness','underline-thickness-val',' px'],
-  ['photo-opacity','photo-opacity-val','%'],
-  ['photo-scale','photo-scale-val','%'],
-  ['photo-x','photo-x-val',' px'],
-  ['photo-y','photo-y-val',' px'],
-  ['margin-top','margin-top-val',' in'],
-  ['margin-bottom','margin-bottom-val',' in'],
-  ['margin-left','margin-left-val',' in'],
-  ['margin-right','margin-right-val',' in']
- ];
-
- pairs.forEach(([id,out,suffix])=>{
-  document.getElementById(out).textContent=val(id)+suffix;
- });
-
- document.getElementById('preset').value='custom';
- renderHandwriting();
-}
-
-function togglePencil(){
- document.getElementById('pencil-strength').disabled=val('render-mode')!=='pencil';
-}
-
-function togglePhoto(){
- photoVisible=!photoVisible;
- renderHandwriting();
-}
-
-function clearPaperPhoto(){
- paperPhoto=null;
- document.getElementById('photo-input').value='';
- renderHandwriting();
-}
-
-function loadPaperPhoto(e){
- const file=e.target.files[0];
- if(!file)return;
-
- const reader=new FileReader();
- reader.onload=ev=>{
-  const img=new Image();
-  img.onload=()=>{
-   paperPhoto=img;
-   photoVisible=true;
-   renderHandwriting();
-  };
-  img.onerror=()=>{
-   alert('Could not load that image.');
-  };
-  img.src=ev.target.result;
- };
- reader.readAsDataURL(file);
-}
-
-function drawPencilStroke(ctx,strokes,x,y,s,weight,strength){
- const amount=strength/100;
- ctx.save();
- ctx.lineCap='round';
- ctx.lineJoin='round';
- ctx.strokeStyle=`rgba(48,45,41,${.45+amount*.3})`;
- ctx.lineWidth=weight*(.9+Math.random()*.15);
- drawSmoothStrokes(ctx,strokes,x,y,s);
-
- ctx.fillStyle=`rgba(40,38,35,${.08+amount*.2})`;
- const spacing=Math.max(1,Math.round(5-amount*3));
- const radius=.35+amount*.65;
-
- strokes.forEach(stroke=>{
-  for(let i=0;i<stroke.length;i+=spacing){
-   const p=stroke[i];
-   const px=p.x*s+x;
-   const py=p.y*s+y;
-   for(let n=0;n<2;n++){
-    const jx=(Math.random()-.5)*weight*1.5;
-    const jy=(Math.random()-.5)*weight*1.5;
-    ctx.beginPath();
-    ctx.arc(px+jx,py+jy,radius*Math.random()+.15,0,Math.PI*2);
-    ctx.fill();
-   }
-  }
- });
- ctx.restore();
-}
-
-function getSettings(){
- const textScale=+val('text-size')/100;
- return{
-  textScale,
-  wordSpace:+val('word-space')*textScale,
-  charSpace:+val('char-space')*textScale,
-  lineHeight:+val('line-height')*textScale,
-  scale:SCALE*textScale,
-  weight:+val('ink-weight'),
-  randomX:+val('random-x'),
-  randomY:+val('random-y'),
-  offsetMode:val('offset-mode'),
-  drift:+val('drift'),
-  top:+val('margin-top')*DPI,
-  bottom:+val('margin-bottom')*DPI,
-  left:+val('margin-left')*DPI,
-  right:+val('margin-right')*DPI,
-  underline:val('underline-enabled')==='yes',
-  underlineColor:val('underline-color'),
-  underlineWeight:+val('underline-thickness')*(DPI/96),
-  mode:val('render-mode'),
-  pencil:+val('pencil-strength')
- };
-}
-
-/* Transparent canvas: the photo is layered beneath the handwriting. */
-function makePage(){
- const canvas=document.createElement('canvas');
- canvas.width=PAGE_W;
- canvas.height=PAGE_H;
- const ctx=canvas.getContext('2d');
- ctx.clearRect(0,0,PAGE_W,PAGE_H);
- return{canvas,ctx};
-}
-
-function randomOffset(amount){
- return amount?(Math.random()*2-1)*amount:0;
-}
-
-function renderHandwriting(){
- const text=textInput.value;
- const st=getSettings();
- const pages=[makePage()];
- let page=pages[0];
- let x=st.left;
- let y=st.top+st.lineHeight;
- let lineHasContent=false;
-
- const rightEdge=PAGE_W-st.right;
- const bottomEdge=PAGE_H-st.bottom;
-
- function newPage(){
-  page=makePage();
-  pages.push(page);
-  x=st.left;
-  y=st.top+st.lineHeight;
-  lineHasContent=false;
- }
-
- function drawUnderline(){
-  if(!st.underline||!lineHasContent)return;
-
-  const ctx=page.ctx;
-  const underlineY=y+Math.max(12,st.lineHeight*.12);
-
-  ctx.save();
-  ctx.lineWidth=st.underlineWeight;
-  ctx.lineCap='round';
-
-  if(st.underlineColor==='pencil'){
-   ctx.strokeStyle='rgba(48,45,41,.7)';
-   ctx.beginPath();
-   ctx.moveTo(st.left,underlineY);
-   ctx.lineTo(rightEdge,underlineY);
-   ctx.stroke();
-
-   ctx.fillStyle='rgba(40,38,35,.18)';
-   const dots=Math.min(500,Math.ceil((rightEdge-st.left)/12));
-
-   for(let i=0;i<dots;i++){
-    const px=st.left+Math.random()*(rightEdge-st.left);
-    const py=underlineY+(Math.random()-.5)*st.underlineWeight*2;
-    ctx.fillRect(px,py,Math.random()*1.5+.3,Math.random()*1.5+.3);
-   }
-  }else{
-   ctx.strokeStyle='#1e293b';
-   ctx.beginPath();
-   ctx.moveTo(st.left,underlineY);
-   ctx.lineTo(rightEdge,underlineY);
-   ctx.stroke();
-  }
-  ctx.restore();
- }
-
- function advanceLine(){
-  drawUnderline();
-  x=st.left;
-  y+=st.lineHeight;
-  lineHasContent=false;
-  if(y>bottomEdge)newPage();
- }
-
- function getWord(word){
-  let width=0;
-  const chars=[];
-
-  for(const ch of word){
-   const pool=modelData[ch];
-   const valid=pool?pool.filter(Boolean):[];
-   const v=valid.length?valid[Math.floor(Math.random()*valid.length)]:null;
-   chars.push(v);
-   width+=v?(v.width*st.scale)+st.charSpace:40*st.textScale;
-  }
-  return{width,chars};
- }
-
- function drawWord(word){
-  const result=getWord(word);
-  const wordOffset={
-   x:randomOffset(st.randomX),
-   y:randomOffset(st.randomY)
-  };
-
-  if(x+result.width>rightEdge&&x>st.left)advanceLine();
-
-  result.chars.forEach(v=>{
-   const width=v?(v.width*st.scale)+st.charSpace:40*st.textScale;
-
-   if(x+width>rightEdge&&x>st.left)advanceLine();
-
-   const progress=Math.max(0,Math.min(1,(x-st.left)/(rightEdge-st.left)));
-   const driftY=progress*st.drift;
-
-   const offset=st.offsetMode==='word'
-    ?wordOffset
-    :{x:randomOffset(st.randomX),y:randomOffset(st.randomY)};
-
-   if(v){
-    const drawX=x+offset.x;
-    const drawY=y+(v.relativeBaseline*st.scale)+offset.y+driftY;
-
-    if(st.mode==='pencil'){
-     drawPencilStroke(page.ctx,v.strokes,drawX,drawY,st.scale,st.weight,st.pencil);
-    }else{
-     page.ctx.save();
-     page.ctx.strokeStyle='#1e293b';
-     page.ctx.lineWidth=st.weight;
-     drawSmoothStrokes(page.ctx,v.strokes,drawX,drawY,st.scale);
-     page.ctx.restore();
-    }
-   }
-
-   x+=width;
-   lineHasContent=true;
-  });
- }
-
- const lines=text.split('\n');
-
- lines.forEach((line,index)=>{
-  const tokens=line.match(/\s+|[^\s]+/g)||[];
-
-  tokens.forEach(token=>{
-   if(/^\s+$/.test(token)){
-    const spaces=token.length;
-    if(x+st.wordSpace*spaces>rightEdge&&x>st.left)advanceLine();
-    x+=st.wordSpace*spaces;
-   }else{
-    drawWord(token);
-   }
-  });
-
-  if(index<lines.length-1)advanceLine();
- });
-
- drawUnderline();
-
- renderedPages=pages.map(p=>p.canvas);
- renderPagePreviews();
-}
-
-function renderPagePreviews(){
- pageList.innerHTML='';
-
- renderedPages.forEach((canvas,index)=>{
-  const wrap=document.createElement('div');
-  wrap.className='page-wrap';
-
-  if(paperPhoto&&photoVisible){
-   const img=document.createElement('img');
-   img.className='page-photo';
-   img.src=paperPhoto.src;
-   img.style.opacity=val('photo-opacity')/100;
-
-   const scale=val('photo-scale')/100;
-   img.style.width=(100*scale)+'%';
-   img.style.height=(100*scale)+'%';
-
-   const dx=+val('photo-x')*100/PAGE_W;
-   const dy=+val('photo-y')*100/PAGE_H;
-
-   img.style.left=`calc(50% + ${dx}%)`;
-   img.style.top=`calc(50% + ${dy}%)`;
-   img.style.transform='translate(-50%,-50%)';
-   wrap.appendChild(img);
-  }
-
-  wrap.appendChild(canvas);
-  pageList.appendChild(wrap);
-
-  const label=document.createElement('div');
-  label.className='page-number';
-  label.textContent=`Page ${index+1} of ${renderedPages.length}`;
-  pageList.appendChild(label);
- });
-}
-
-/* PNG export deliberately paints white behind the transparent canvas. */
-function exportPNGs(){
- if(!renderedPages.length)renderHandwriting();
-
- renderedPages.forEach((canvas,index)=>{
-  const output=document.createElement('canvas');
-  output.width=PAGE_W;
-  output.height=PAGE_H;
-
-  const ctx=output.getContext('2d');
-  ctx.fillStyle='#ffffff';
-  ctx.fillRect(0,0,PAGE_W,PAGE_H);
-  ctx.drawImage(canvas,0,0);
-
-  const link=document.createElement('a');
-  link.download=`handwriting-page-${index+1}.png`;
-  link.href=output.toDataURL('image/png');
-  link.click();
- });
-}
+const TRAIN_OFFSET_X=35;
+const MISSING_GLYPH_WIDTH=40;
+const STORAGE_MODEL='hwstudio.model';
+const STORAGE_SETTINGS='hwstudio.settings';
+
+/* Inputs whose value is shown in a sibling <output>, with the unit suffix. */
+const OUTPUTS={
+ 'text-size':'%','word-space':'','char-space':'','line-height':'','ink-weight':'',
+ 'random-x':' px','random-y':' px','drift':' px',
+ 'pencil-strength':'%','underline-thickness':' px',
+ 'photo-opacity':'%','photo-scale':'%','photo-x':' px','photo-y':' px',
+ 'margin-top':' in','margin-bottom':' in','margin-left':' in','margin-right':' in'
+};
+const PHOTO_INPUTS=new Set(['photo-opacity','photo-scale','photo-x','photo-y']);
 
 const presets={
  clean:{
@@ -1171,27 +436,1103 @@ const presets={
   'underline-enabled':'no','underline-color':'pencil','underline-thickness':3
  }
 };
+const PRESET_KEYS=new Set(Object.keys(presets.natural));
 
-function applyPreset(){
- const name=val('preset');
- const preset=presets[name];
- if(!preset)return;
+let globalIdx=0;
+let modelData={};
+let letterStrokes=[];
+let isDrawing=false;
+let activePointer=null;
+let currentPath=[];
+let paperPhoto=null;
+let photoVisible=true;
+let renderedPages=[];
+let selectedEntry=null;
+let renderSeed=newSeed();
+let renderFrame=0;
+const pagePool=[];
 
- Object.entries(preset).forEach(([id,value])=>{
-  document.getElementById(id).value=value;
- });
+const $=id=>document.getElementById(id);
+const dCanvas=$('drawCanvas');
+const dCtx=dCanvas.getContext('2d');
+const textInput=$('textInput');
+const pageList=$('page-list');
 
- togglePencil();
- syncAndRender();
- document.getElementById('preset').value=name;
+/* ---------- Utilities ---------- */
+
+function val(id){return $(id).value}
+
+function newSeed(){return (Math.random()*4294967296)>>>0}
+
+/* Small seeded PRNG so the same text and settings always render the same page. */
+function mulberry32(seed){
+ return function(){
+  seed=(seed+0x6D2B79F5)>>>0;
+  let t=seed;
+  t=Math.imul(t^(t>>>15),t|1);
+  t^=t+Math.imul(t^(t>>>7),t|61);
+  return((t^(t>>>14))>>>0)/4294967296;
+ };
 }
 
-/* Initial setup */
+function round1(n){return Math.round(n*10)/10}
+
+function downloadBlob(blob,filename){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download=filename;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+function countVariants(model){
+ let total=0;
+ Object.values(model).forEach(v=>{
+  if(Array.isArray(v))total+=v.filter(Boolean).length;
+ });
+ return total;
+}
+
+/* ---------- Persistence ---------- */
+
+let storageWarned=false;
+let settingsSaveTimer=0;
+
+function showSaveStatus(text,warn){
+ const el=$('save-status');
+ el.textContent=text;
+ el.classList.toggle('warn',!!warn);
+ el.classList.toggle('hidden',!text);
+}
+
+function storageSet(key,value){
+ try{
+  localStorage.setItem(key,value);
+  return true;
+ }catch(err){
+  if(!storageWarned){
+   storageWarned=true;
+   showSaveStatus('Not saved in browser',true);
+   alert('Could not save to browser storage (it may be full or disabled). Use Export Model to keep your work.');
+  }
+  return false;
+ }
+}
+
+function storageGet(key){
+ try{return localStorage.getItem(key)}catch(err){return null}
+}
+
+function saveModel(){
+ if(storageSet(STORAGE_MODEL,JSON.stringify(modelData)))showSaveStatus('');
+}
+
+function persistedControls(){
+ return [
+  ...document.querySelectorAll('#typing-controls input[id]:not([type=file]),#typing-controls select[id]'),
+  $('set-trail'),$('typed-reference'),$('show-baseline')
+ ].filter(el=>el!==textInput);
+}
+
+function saveSettings(){
+ clearTimeout(settingsSaveTimer);
+ settingsSaveTimer=setTimeout(()=>{
+  const values={};
+  persistedControls().forEach(el=>{
+   values[el.id]=el.type==='checkbox'?el.checked:el.value;
+  });
+  storageSet(STORAGE_SETTINGS,JSON.stringify({values,text:textInput.value,seed:renderSeed,globalIdx}));
+ },300);
+}
+
+function restoreState(){
+ const rawModel=storageGet(STORAGE_MODEL);
+ if(rawModel){
+  try{modelData=sanitizeModel(JSON.parse(rawModel)).model}catch(err){}
+ }
+
+ const rawSettings=storageGet(STORAGE_SETTINGS);
+ if(!rawSettings)return false;
+ try{
+  const s=JSON.parse(rawSettings);
+  persistedControls().forEach(el=>{
+   if(!s.values||!(el.id in s.values))return;
+   if(el.type==='checkbox')el.checked=!!s.values[el.id];
+   else el.value=s.values[el.id];
+  });
+  if(typeof s.text==='string')textInput.value=s.text;
+  if(Number.isFinite(s.seed))renderSeed=s.seed>>>0;
+  if(Number.isInteger(s.globalIdx)&&s.globalIdx>=0)globalIdx=s.globalIdx;
+  return true;
+ }catch(err){
+  return false;
+ }
+}
+
+/* Validate an imported/stored model so malformed data can't break rendering. */
+function sanitizeModel(raw){
+ const model={};
+ let count=0;
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return{model,count};
+
+ Object.entries(raw).forEach(([char,variants])=>{
+  if([...char].length!==1||!Array.isArray(variants))return;
+  const clean=[];
+  variants.forEach((v,i)=>{
+   const entry=sanitizeEntry(v);
+   if(entry){clean[i]=entry;count++}
+  });
+  if(clean.length)model[char]=clean;
+ });
+ return{model,count};
+}
+
+function sanitizeEntry(v){
+ if(!v||!Array.isArray(v.strokes))return null;
+ const strokes=v.strokes
+  .filter(Array.isArray)
+  .map(s=>s
+   .filter(p=>p&&Number.isFinite(+p.x)&&Number.isFinite(+p.y))
+   .map(p=>({x:+p.x,y:+p.y})))
+  .filter(s=>s.length);
+ if(!strokes.length)return null;
+
+ let maxX=0;
+ strokes.forEach(s=>s.forEach(p=>{if(p.x>maxX)maxX=p.x}));
+ return{
+  strokes,
+  width:Number.isFinite(+v.width)&&+v.width>0?+v.width:Math.max(maxX,5),
+  relativeBaseline:Number.isFinite(+v.relativeBaseline)?+v.relativeBaseline:0
+ };
+}
+
+/* ---------- Training canvas ---------- */
+
+function setupDrawingCanvas(){
+ const dpr=window.devicePixelRatio||1;
+ const rect=dCanvas.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ dCanvas.width=Math.max(1,Math.round(rect.width*dpr));
+ dCanvas.height=Math.max(1,Math.round(rect.height*dpr));
+ dCtx.setTransform(dpr,0,0,dpr,0,0);
+ drawGuide();
+}
+
+/* Re-fits the canvas on window resize and when the training tab is shown again. */
+if('ResizeObserver' in window){
+ new ResizeObserver(setupDrawingCanvas).observe(dCanvas);
+}else{
+ window.addEventListener('resize',setupDrawingCanvas);
+}
+
+function switchTab(tab){
+ document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
+ document.querySelectorAll('#btn-train,#btn-type').forEach(b=>{
+  b.classList.remove('active');
+  b.setAttribute('aria-pressed','false');
+ });
+ $('tab-'+tab).classList.add('active');
+ const btn=$(tab==='training'?'btn-train':'btn-type');
+ btn.classList.add('active');
+ btn.setAttribute('aria-pressed','true');
+ $('breadcrumb').textContent=tab[0].toUpperCase()+tab.slice(1);
+ if(tab==='typing')renderHandwriting();
+ else setupDrawingCanvas();
+}
+
+function getDatasetInfo(idx){
+ const safe=Math.max(0,idx);
+ return{
+  setNum:Math.floor(safe/alphabet.length)+1,
+  char:alphabet[safe%alphabet.length],
+  charIdx:safe%alphabet.length,
+  variantIdx:Math.floor(safe/alphabet.length)
+ };
+}
+
+function getEntryIndex(char,variantIdx){
+ const charIdx=alphabet.indexOf(char);
+ if(charIdx<0)return -1;
+ return variantIdx*alphabet.length+charIdx;
+}
+
+function drawSmoothStrokes(ctx,strokes,ox,oy,scale){
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+ ctx.beginPath();
+
+ strokes.forEach(stroke=>{
+  if(!stroke.length)return;
+  const X=i=>stroke[i].x*scale+ox;
+  const Y=i=>stroke[i].y*scale+oy;
+
+  ctx.moveTo(X(0),Y(0));
+  if(stroke.length===1){
+   ctx.lineTo(X(0)+.1,Y(0));
+   return;
+  }
+  if(stroke.length===2){
+   ctx.lineTo(X(1),Y(1));
+   return;
+  }
+
+  for(let i=1;i<stroke.length-2;i++){
+   const xc=(stroke[i].x+stroke[i+1].x)/2;
+   const yc=(stroke[i].y+stroke[i+1].y)/2;
+   ctx.quadraticCurveTo(X(i),Y(i),xc*scale+ox,yc*scale+oy);
+  }
+  const last=stroke.length-1;
+  ctx.quadraticCurveTo(X(last-1),Y(last-1),X(last),Y(last));
+ });
+ ctx.stroke();
+}
+
+function drawPolyline(ctx,stroke){
+ ctx.beginPath();
+ stroke.forEach((p,i)=>{
+  if(i===0)ctx.moveTo(p.x,p.y);
+  else ctx.lineTo(p.x,p.y);
+ });
+ if(stroke.length===1)ctx.lineTo(stroke[0].x+.1,stroke[0].y);
+ ctx.stroke();
+}
+
+function setLiveInkStyle(){
+ dCtx.strokeStyle='#1e293b';
+ dCtx.lineWidth=3.5;
+ dCtx.lineCap='round';
+ dCtx.lineJoin='round';
+}
+
+function drawGuide(){
+ const r=dCanvas.getBoundingClientRect();
+ dCtx.clearRect(0,0,r.width,r.height);
+ const info=getDatasetInfo(globalIdx);
+
+ if($('show-baseline').checked){
+  dCtx.save();
+  dCtx.setLineDash([5,8]);
+  dCtx.strokeStyle='#cbd5e1';
+  dCtx.lineWidth=1.5;
+  dCtx.beginPath();
+  dCtx.moveTo(0,BASELINE_Y);
+  dCtx.lineTo(r.width,BASELINE_Y);
+  dCtx.stroke();
+  dCtx.restore();
+ }
+
+ if($('typed-reference').checked){
+  drawTypedReference(info.char,r);
+ }else if($('set-trail').checked){
+  drawPreviousVariant(info);
+ }
+
+ dCtx.save();
+ setLiveInkStyle();
+ letterStrokes.forEach(stroke=>drawPolyline(dCtx,stroke));
+ if(isDrawing&&currentPath.length)drawPolyline(dCtx,currentPath);
+ dCtx.restore();
+}
+
+function drawTypedReference(char,r){
+ dCtx.save();
+ dCtx.globalAlpha=.45;
+ dCtx.fillStyle='#64748b';
+ dCtx.textAlign='center';
+ dCtx.textBaseline='alphabetic';
+ dCtx.font='400 180px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+ dCtx.fillText(char,r.width/2,BASELINE_Y);
+ dCtx.restore();
+}
+
+/* Ghost of the most recent other set's version of this character, drawn 1:1 on the baseline. */
+function drawPreviousVariant(info){
+ const variants=modelData[info.char]||[];
+ let v=null;
+ for(let i=variants.length-1;i>=0;i--){
+  if(variants[i]&&i!==info.variantIdx){v=variants[i];break}
+ }
+ if(!v)return;
+
+ dCtx.save();
+ dCtx.globalAlpha=.17;
+ dCtx.strokeStyle='#4f46e5';
+ dCtx.lineWidth=2.5;
+ drawSmoothStrokes(dCtx,v.strokes,TRAIN_OFFSET_X,BASELINE_Y+v.relativeBaseline,1);
+ dCtx.restore();
+}
+
+function getPos(e){
+ const r=dCanvas.getBoundingClientRect();
+ return{x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+function startDraw(e){
+ if(activePointer!==null)return;
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ e.preventDefault();
+ activePointer=e.pointerId;
+ isDrawing=true;
+ const p=getPos(e);
+ currentPath=[p];
+
+ dCtx.save();
+ setLiveInkStyle();
+ drawPolyline(dCtx,currentPath);
+ dCtx.restore();
+ try{dCanvas.setPointerCapture(e.pointerId)}catch(err){}
+}
+
+function moveDraw(e){
+ if(!isDrawing||e.pointerId!==activePointer)return;
+ e.preventDefault();
+ const events=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+
+ dCtx.save();
+ setLiveInkStyle();
+ dCtx.beginPath();
+ const last=currentPath[currentPath.length-1];
+ dCtx.moveTo(last.x,last.y);
+ events.forEach(ev=>{
+  const p=getPos(ev);
+  dCtx.lineTo(p.x,p.y);
+  currentPath.push(p);
+ });
+ dCtx.stroke();
+ dCtx.restore();
+}
+
+function endDraw(e){
+ if(!isDrawing||e.pointerId!==activePointer)return;
+ if(currentPath.length===1){
+  const p=currentPath[0];
+  currentPath.push({x:p.x+.1,y:p.y});
+ }
+ letterStrokes.push(currentPath);
+ currentPath=[];
+ isDrawing=false;
+ activePointer=null;
+}
+
+dCanvas.addEventListener('pointerdown',startDraw);
+dCanvas.addEventListener('pointermove',moveDraw);
+dCanvas.addEventListener('pointerup',endDraw);
+dCanvas.addEventListener('pointercancel',endDraw);
+dCanvas.addEventListener('lostpointercapture',endDraw);
+
+function saveCurrentLetter(){
+ if(!letterStrokes.length)return;
+
+ let minX=Infinity,maxX=-Infinity,minY=Infinity;
+ letterStrokes.forEach(s=>s.forEach(p=>{
+  if(p.x<minX)minX=p.x;
+  if(p.x>maxX)maxX=p.x;
+  if(p.y<minY)minY=p.y;
+ }));
+ const info=getDatasetInfo(globalIdx);
+
+ const newV={
+  strokes:letterStrokes.map(s=>s.map(p=>({
+   x:round1(p.x-minX),
+   y:round1(p.y-minY)
+  }))),
+  width:round1(Math.max(maxX-minX,5)),
+  relativeBaseline:round1(minY-BASELINE_Y)
+ };
+
+ if(!modelData[info.char])modelData[info.char]=[];
+ modelData[info.char][info.variantIdx]=newV;
+ saveModel();
+
+ selectedEntry={char:info.char,variantIdx:info.variantIdx};
+ globalIdx++;
+ updateUI();
+}
+
+function prevChar(){
+ if(globalIdx>0){
+  globalIdx--;
+  updateUI();
+ }
+}
+
+function nextChar(){
+ globalIdx++;
+ updateUI();
+}
+
+function newVariant(){
+ const info=getDatasetInfo(globalIdx);
+ globalIdx=(info.variantIdx+1)*alphabet.length+info.charIdx;
+ updateUI();
+}
+
+function updateUI(){
+ const info=getDatasetInfo(globalIdx);
+ $('char-prompt').textContent=info.char;
+ $('set-indicator').textContent='SET '+info.setNum+' · INDEX '+info.variantIdx;
+ updateStats();
+ clearCanvas();
+ renderGlyphLibrary();
+ saveSettings();
+}
+
+function clearCanvas(){
+ letterStrokes=[];
+ drawGuide();
+}
+
+function undoStroke(){
+ letterStrokes.pop();
+ drawGuide();
+}
+
+function loadEntry(char,variantIdx){
+ const entry=(modelData[char]||[])[variantIdx];
+ if(!entry)return;
+ const idx=getEntryIndex(char,variantIdx);
+ if(idx<0)return;
+
+ globalIdx=idx;
+ selectedEntry={char,variantIdx};
+ updateUI();
+
+ // updateUI clears the canvas, so load the strokes afterwards.
+ letterStrokes=entry.strokes.map(stroke=>stroke.map(p=>({
+  x:p.x+TRAIN_OFFSET_X,
+  y:p.y+BASELINE_Y+entry.relativeBaseline
+ })));
+ drawGuide();
+}
+
+function deleteCurrentEntry(){
+ const info=getDatasetInfo(globalIdx);
+ const variants=modelData[info.char];
+ if(!variants||!variants[info.variantIdx])return;
+
+ if(!confirm('Delete '+JSON.stringify(info.char)+' from Set '+info.setNum+'?'))return;
+
+ delete variants[info.variantIdx];
+ if(variants.every(v=>!v))delete modelData[info.char];
+ saveModel();
+
+ selectedEntry=null;
+ updateUI();
+}
+
+function updateStats(){
+ const total=countVariants(modelData);
+ $('stat-count').textContent=total+(total===1?' variant':' variants');
+ $('sidebar-count').textContent=total;
+}
+
+function renderGlyphLibrary(){
+ const list=$('glyph-list');
+ const search=val('glyph-search').trim().toLowerCase();
+ const filterEl=$('glyph-filter');
+
+ const allSets=[...new Set(
+  Object.values(modelData).flatMap(v=>
+   Array.isArray(v)?v.map((entry,index)=>entry?index+1:null).filter(Boolean):[]
+  )
+ )].sort((a,b)=>a-b);
+
+ const previous=filterEl.value;
+ filterEl.innerHTML='<option value="all">All sets</option>';
+ allSets.forEach(set=>{
+  const option=document.createElement('option');
+  option.value=String(set);
+  option.textContent='Set '+set;
+  filterEl.appendChild(option);
+ });
+ if([...filterEl.options].some(o=>o.value===previous))filterEl.value=previous;
+ const filter=filterEl.value;
+
+ const entries=[];
+ Object.entries(modelData).forEach(([char,variants])=>{
+  if(!Array.isArray(variants))return;
+  variants.forEach((entry,variantIdx)=>{
+   if(!entry)return;
+   const setNum=variantIdx+1;
+   if(search&&!char.toLowerCase().includes(search)&&!String(setNum).includes(search))return;
+   if(filter!=='all'&&Number(filter)!==setNum)return;
+   entries.push({char,variantIdx,entry,setNum});
+  });
+ });
+
+ const order=c=>{const i=alphabet.indexOf(c);return i<0?alphabet.length:i};
+ entries.sort((a,b)=>order(a.char)-order(b.char)||a.variantIdx-b.variantIdx);
+
+ list.innerHTML='';
+ if(!entries.length){
+  const empty=document.createElement('div');
+  empty.className='sidebar-empty';
+  empty.textContent=countVariants(modelData)
+   ?'No matching saved glyphs. Change the search or filter.'
+   :'No saved glyphs yet. Train a character and save it to populate this library.';
+  list.appendChild(empty);
+  return;
+ }
+
+ const frag=document.createDocumentFragment();
+ entries.forEach(item=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='glyph-entry';
+  const isSelected=!!selectedEntry&&selectedEntry.char===item.char&&selectedEntry.variantIdx===item.variantIdx;
+  button.classList.toggle('selected',isSelected);
+  button.setAttribute('aria-label','Edit '+item.char+', set '+item.setNum);
+
+  const preview=document.createElement('canvas');
+  preview.className='glyph-preview';
+  preview.width=152;
+  preview.height=128;
+  drawEntryPreview(preview,item.entry);
+
+  const info=document.createElement('div');
+  info.className='glyph-info';
+
+  const strong=document.createElement('strong');
+  strong.textContent=item.char;
+
+  const setText=document.createElement('span');
+  const n=item.entry.strokes.length;
+  setText.textContent='Set '+item.setNum+' · '+n+(n===1?' stroke':' strokes');
+
+  const action=document.createElement('span');
+  action.textContent='Tap to edit';
+
+  info.append(strong,setText,action);
+  button.append(preview,info);
+  button.addEventListener('click',()=>loadEntry(item.char,item.variantIdx));
+  frag.appendChild(button);
+ });
+ list.appendChild(frag);
+}
+
+/* Draws a glyph thumbnail that keeps relative size and baseline position where it fits. */
+function drawEntryPreview(canvas,entry){
+ const ctx=canvas.getContext('2d');
+ const W=canvas.width,H=canvas.height,pad=12;
+ ctx.fillStyle='#fafafa';
+ ctx.fillRect(0,0,W,H);
+
+ let maxY=0;
+ entry.strokes.forEach(s=>s.forEach(p=>{if(p.y>maxY)maxY=p.y}));
+ const w=Math.max(1,entry.width),h=Math.max(1,maxY);
+ const scale=Math.min(.55,(W-pad*2)/w,(H-pad*2)/h);
+
+ const ox=(W-w*scale)/2;
+ // Glyph coordinates have the baseline at y = -relativeBaseline.
+ const baseY=H*.72;
+ let oy=baseY+entry.relativeBaseline*scale;
+ if(oy<pad||oy+h*scale>H-pad)oy=(H-h*scale)/2;
+ const lineY=oy-entry.relativeBaseline*scale;
+
+ if(lineY>0&&lineY<H){
+  ctx.save();
+  ctx.strokeStyle='#e2e8f0';
+  ctx.setLineDash([4,5]);
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(0,lineY);
+  ctx.lineTo(W,lineY);
+  ctx.stroke();
+  ctx.restore();
+ }
+
+ ctx.save();
+ ctx.strokeStyle='#1e293b';
+ ctx.lineWidth=3;
+ drawSmoothStrokes(ctx,entry.strokes,ox,oy,scale);
+ ctx.restore();
+}
+
+/* ---------- Model import / export ---------- */
+
+function downloadModel(){
+ if(!countVariants(modelData)){
+  alert('There is nothing to export yet. Train at least one character first.');
+  return;
+ }
+ downloadBlob(new Blob([JSON.stringify(modelData)],{type:'application/json'}),'handwriting_model.json');
+}
+
+function loadModel(e){
+ const file=e.target.files[0];
+ e.target.value='';
+ if(!file)return;
+
+ const r=new FileReader();
+ r.onload=ev=>{
+  let result;
+  try{
+   result=sanitizeModel(JSON.parse(ev.target.result));
+  }catch(err){
+   alert('Could not read model file. Make sure it is a JSON file exported from this app.');
+   return;
+  }
+  if(!result.count){
+   alert('That file does not contain any usable glyphs.');
+   return;
+  }
+  const existing=countVariants(modelData);
+  if(existing&&!confirm('Replace your current model ('+existing+' variants) with the imported one ('+result.count+' variants)?'))return;
+
+  modelData=result.model;
+  selectedEntry=null;
+  saveModel();
+  updateUI();
+  if($('tab-typing').classList.contains('active'))renderHandwriting();
+ };
+ r.onerror=()=>alert('Could not read model file.');
+ r.readAsText(file);
+}
+
+/* ---------- Typing settings ---------- */
+
+function updateOutputs(){
+ Object.entries(OUTPUTS).forEach(([id,suffix])=>{
+  $(id+'-val').textContent=val(id)+suffix;
+ });
+}
+
+function togglePencil(){
+ $('pencil-strength').disabled=val('render-mode')!=='pencil';
+}
+
+$('typing-controls').addEventListener('input',e=>{
+ const el=e.target;
+ if(!el.id||el.type==='file')return;
+
+ if(el.id==='preset'){
+  applyPreset();
+ }else if(PHOTO_INPUTS.has(el.id)){
+  updateOutputs();
+  renderPagePreviews();
+ }else{
+  if(el.id in OUTPUTS)updateOutputs();
+  if(el.id==='render-mode')togglePencil();
+  if(PRESET_KEYS.has(el.id))$('preset').value='custom';
+  scheduleRender();
+ }
+ saveSettings();
+});
+
+document.querySelectorAll('#set-trail,#typed-reference,#show-baseline').forEach(el=>{
+ el.addEventListener('change',()=>{drawGuide();saveSettings()});
+});
+
+function applyPreset(){
+ const preset=presets[val('preset')];
+ if(!preset)return;
+ Object.entries(preset).forEach(([id,value])=>{$(id).value=value});
+ updateOutputs();
+ togglePencil();
+ scheduleRender();
+}
+
+function reshuffle(){
+ renderSeed=newSeed();
+ renderHandwriting();
+ saveSettings();
+}
+
+/* ---------- Paper photo overlay ---------- */
+
+function togglePhoto(){
+ photoVisible=!photoVisible;
+ renderPagePreviews();
+}
+
+function clearPaperPhoto(){
+ paperPhoto=null;
+ $('photo-input').value='';
+ renderPagePreviews();
+}
+
+function loadPaperPhoto(e){
+ const file=e.target.files[0];
+ if(!file)return;
+
+ const reader=new FileReader();
+ reader.onload=ev=>{
+  const img=new Image();
+  img.onload=()=>{
+   paperPhoto=img;
+   photoVisible=true;
+   renderPagePreviews();
+  };
+  img.onerror=()=>alert('Could not load that image.');
+  img.src=ev.target.result;
+ };
+ reader.readAsDataURL(file);
+}
+
+/* ---------- Rendering ---------- */
+
+function drawPencilStroke(ctx,strokes,x,y,s,weight,strength,rand){
+ const amount=strength/100;
+ ctx.save();
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+ ctx.strokeStyle=`rgba(48,45,41,${.45+amount*.3})`;
+ ctx.lineWidth=weight*(.9+rand()*.15);
+ drawSmoothStrokes(ctx,strokes,x,y,s);
+
+ ctx.fillStyle=`rgba(40,38,35,${.08+amount*.2})`;
+ const spacing=Math.max(1,Math.round(5-amount*3));
+ const radius=.35+amount*.65;
+
+ strokes.forEach(stroke=>{
+  for(let i=0;i<stroke.length;i+=spacing){
+   const p=stroke[i];
+   const px=p.x*s+x;
+   const py=p.y*s+y;
+   for(let n=0;n<2;n++){
+    const jx=(rand()-.5)*weight*1.5;
+    const jy=(rand()-.5)*weight*1.5;
+    ctx.beginPath();
+    ctx.arc(px+jx,py+jy,radius*rand()+.15,0,Math.PI*2);
+    ctx.fill();
+   }
+  }
+ });
+ ctx.restore();
+}
+
+function getSettings(){
+ const textScale=+val('text-size')/100;
+ return{
+  textScale,
+  wordSpace:+val('word-space')*textScale,
+  charSpace:+val('char-space')*textScale,
+  lineHeight:+val('line-height')*textScale,
+  scale:SCALE*textScale,
+  weight:+val('ink-weight'),
+  randomX:+val('random-x'),
+  randomY:+val('random-y'),
+  offsetMode:val('offset-mode'),
+  drift:+val('drift'),
+  top:+val('margin-top')*DPI,
+  bottom:+val('margin-bottom')*DPI,
+  left:+val('margin-left')*DPI,
+  right:+val('margin-right')*DPI,
+  underline:val('underline-enabled')==='yes',
+  underlineColor:val('underline-color'),
+  underlineWeight:+val('underline-thickness')*(DPI/96),
+  mode:val('render-mode'),
+  pencil:+val('pencil-strength')
+ };
+}
+
+/* Page canvases are reused between renders: each one is ~34 MB of pixels. */
+function getPage(index){
+ if(!pagePool[index]){
+  const canvas=document.createElement('canvas');
+  canvas.width=PAGE_W;
+  canvas.height=PAGE_H;
+  canvas.setAttribute('role','img');
+  pagePool[index]={canvas,ctx:canvas.getContext('2d')};
+ }
+ const page=pagePool[index];
+ page.ctx.setTransform(1,0,0,1,0,0);
+ page.ctx.clearRect(0,0,PAGE_W,PAGE_H);
+ return page;
+}
+
+function getVariants(ch){
+ const candidates=[ch,...(FALLBACKS[ch]||[])];
+ for(const c of candidates){
+  const pool=modelData[c];
+  const valid=pool?pool.filter(Boolean):[];
+  if(valid.length)return valid;
+ }
+ return null;
+}
+
+function scheduleRender(){
+ if(renderFrame)return;
+ renderFrame=requestAnimationFrame(()=>{
+  renderFrame=0;
+  renderHandwriting();
+ });
+}
+
+function flushRender(){
+ if(renderFrame){
+  cancelAnimationFrame(renderFrame);
+  renderFrame=0;
+  renderHandwriting();
+ }
+}
+
+function renderHandwriting(){
+ if(renderFrame){
+  cancelAnimationFrame(renderFrame);
+  renderFrame=0;
+ }
+ const text=textInput.value;
+ const st=getSettings();
+ const rand=mulberry32(renderSeed);
+ const randomOffset=amount=>amount?(rand()*2-1)*amount:0;
+ const missing=new Set();
+
+ const pages=[getPage(0)];
+ let page=pages[0];
+ let x=st.left;
+ let y=st.top+st.lineHeight;
+ let lineHasContent=false;
+
+ const rightEdge=PAGE_W-st.right;
+ const bottomEdge=PAGE_H-st.bottom;
+
+ function newPage(){
+  page=getPage(pages.length);
+  pages.push(page);
+  x=st.left;
+  y=st.top+st.lineHeight;
+  lineHasContent=false;
+ }
+
+ function drawUnderline(){
+  if(!st.underline||!lineHasContent)return;
+
+  const ctx=page.ctx;
+  const underlineY=y+Math.max(12,st.lineHeight*.12);
+
+  ctx.save();
+  ctx.lineWidth=st.underlineWeight;
+  ctx.lineCap='round';
+  ctx.strokeStyle=st.underlineColor==='pencil'?'rgba(48,45,41,.7)':'#1e293b';
+  ctx.beginPath();
+  ctx.moveTo(st.left,underlineY);
+  ctx.lineTo(rightEdge,underlineY);
+  ctx.stroke();
+
+  if(st.underlineColor==='pencil'){
+   ctx.fillStyle='rgba(40,38,35,.18)';
+   const dots=Math.min(500,Math.ceil((rightEdge-st.left)/12));
+   for(let i=0;i<dots;i++){
+    const px=st.left+rand()*(rightEdge-st.left);
+    const py=underlineY+(rand()-.5)*st.underlineWeight*2;
+    ctx.fillRect(px,py,rand()*1.5+.3,rand()*1.5+.3);
+   }
+  }
+  ctx.restore();
+ }
+
+ function advanceLine(){
+  drawUnderline();
+  x=st.left;
+  y+=st.lineHeight;
+  lineHasContent=false;
+  if(y>bottomEdge)newPage();
+ }
+
+ const glyphWidth=v=>v?(v.width*st.scale)+st.charSpace:MISSING_GLYPH_WIDTH*st.textScale;
+
+ function drawWord(word){
+  const chars=[];
+  let width=0;
+  for(const ch of word){
+   const valid=getVariants(ch);
+   if(!valid)missing.add(ch);
+   const v=valid?valid[Math.floor(rand()*valid.length)]:null;
+   chars.push(v);
+   width+=glyphWidth(v);
+  }
+
+  const wordOffset={x:randomOffset(st.randomX),y:randomOffset(st.randomY)};
+
+  if(x+width>rightEdge&&x>st.left)advanceLine();
+
+  chars.forEach(v=>{
+   const w=glyphWidth(v);
+   if(x+w>rightEdge&&x>st.left)advanceLine();
+
+   const progress=Math.max(0,Math.min(1,(x-st.left)/(rightEdge-st.left)));
+   const driftY=progress*st.drift;
+   const offset=st.offsetMode==='word'
+    ?wordOffset
+    :{x:randomOffset(st.randomX),y:randomOffset(st.randomY)};
+
+   if(v){
+    const drawX=x+offset.x;
+    const drawY=y+(v.relativeBaseline*st.scale)+offset.y+driftY;
+
+    if(st.mode==='pencil'){
+     drawPencilStroke(page.ctx,v.strokes,drawX,drawY,st.scale,st.weight,st.pencil,rand);
+    }else{
+     page.ctx.save();
+     page.ctx.strokeStyle='#1e293b';
+     page.ctx.lineWidth=st.weight;
+     drawSmoothStrokes(page.ctx,v.strokes,drawX,drawY,st.scale);
+     page.ctx.restore();
+    }
+   }
+
+   x+=w;
+   lineHasContent=true;
+  });
+ }
+
+ const lines=text.replace(/\r\n?/g,'\n').split('\n');
+
+ lines.forEach((line,index)=>{
+  const tokens=line.match(/\s+|\S+/g)||[];
+  tokens.forEach(token=>{
+   if(/^\s+$/.test(token)){
+    const spaceWidth=st.wordSpace*token.length;
+    if(x+spaceWidth>rightEdge&&x>st.left)advanceLine();
+    else x+=spaceWidth;
+   }else{
+    drawWord(token);
+   }
+  });
+  if(index<lines.length-1)advanceLine();
+ });
+
+ drawUnderline();
+
+ pagePool.length=pages.length;
+ renderedPages=pages.map(p=>p.canvas);
+ renderPagePreviews();
+ showMissingGlyphs(missing);
+}
+
+function showMissingGlyphs(missing){
+ const el=$('missing-glyphs');
+ if(!missing.size){
+  el.classList.add('hidden');
+  return;
+ }
+ const list=[...missing].sort((a,b)=>a.localeCompare(b)).join('  ');
+ el.textContent=countVariants(modelData)
+  ?'No trained glyph yet for: '+list+' (left as a blank gap). Train these in Training Mode.'
+  :'No glyphs trained yet. Switch to Training Mode, draw some characters, then come back here.';
+ el.classList.remove('hidden');
+}
+
+function renderPagePreviews(){
+ const frag=document.createDocumentFragment();
+
+ renderedPages.forEach((canvas,index)=>{
+  const wrap=document.createElement('div');
+  wrap.className='page-wrap';
+
+  if(paperPhoto&&photoVisible){
+   const img=document.createElement('img');
+   img.className='page-photo';
+   img.alt='';
+   img.src=paperPhoto.src;
+   img.style.opacity=val('photo-opacity')/100;
+
+   const scale=val('photo-scale')/100;
+   img.style.width=(100*scale)+'%';
+   img.style.height=(100*scale)+'%';
+
+   const dx=+val('photo-x')*100/PAGE_W;
+   const dy=+val('photo-y')*100/PAGE_H;
+   img.style.left=`calc(50% + ${dx}%)`;
+   img.style.top=`calc(50% + ${dy}%)`;
+   img.style.transform='translate(-50%,-50%)';
+   wrap.appendChild(img);
+  }
+
+  canvas.setAttribute('aria-label',`Handwriting page ${index+1} of ${renderedPages.length}`);
+  wrap.appendChild(canvas);
+  frag.appendChild(wrap);
+
+  const label=document.createElement('div');
+  label.className='page-number';
+  label.textContent=`Page ${index+1} of ${renderedPages.length}`;
+  frag.appendChild(label);
+ });
+
+ pageList.replaceChildren(frag);
+}
+
+/* ---------- Output ---------- */
+
+function printPages(){
+ flushRender();
+ window.print();
+}
+window.addEventListener('beforeprint',flushRender);
+
+/* PNG export deliberately paints white behind the transparent canvas.
+   Downloads are spaced out so browsers don't drop all but the first. */
+async function exportPNGs(){
+ const btn=$('export-png-btn');
+ if(btn.disabled)return;
+ flushRender();
+ if(!renderedPages.length)renderHandwriting();
+
+ btn.disabled=true;
+ const label=btn.textContent;
+ try{
+  for(let i=0;i<renderedPages.length;i++){
+   btn.textContent=`Exporting ${i+1} / ${renderedPages.length}…`;
+   const output=document.createElement('canvas');
+   output.width=PAGE_W;
+   output.height=PAGE_H;
+   const ctx=output.getContext('2d');
+   ctx.fillStyle='#ffffff';
+   ctx.fillRect(0,0,PAGE_W,PAGE_H);
+   ctx.drawImage(renderedPages[i],0,0);
+
+   const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));
+   if(!blob)throw new Error('PNG encoding failed');
+   downloadBlob(blob,`handwriting-page-${i+1}.png`);
+   if(i<renderedPages.length-1)await new Promise(r=>setTimeout(r,400));
+  }
+ }catch(err){
+  alert('PNG export failed: '+err.message);
+ }finally{
+  btn.textContent=label;
+  btn.disabled=false;
+ }
+}
+
+/* ---------- Keyboard shortcuts (training) ---------- */
+
+document.addEventListener('keydown',e=>{
+ if(!$('tab-training').classList.contains('active')||e.altKey)return;
+ const t=e.target;
+ const typingInField=t.isContentEditable||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||
+  (t.tagName==='INPUT'&&t.type!=='checkbox');
+ if(typingInField)return;
+
+ const mod=e.ctrlKey||e.metaKey;
+ if(mod&&!e.shiftKey&&e.key.toLowerCase()==='z'){
+  e.preventDefault();
+  undoStroke();
+ }else if(mod){
+  return;
+ }else if(e.key==='Enter'&&t.tagName!=='BUTTON'){
+  e.preventDefault();
+  saveCurrentLetter();
+ }else if(e.key==='ArrowRight'){
+  e.preventDefault();
+  nextChar();
+ }else if(e.key==='ArrowLeft'){
+  e.preventDefault();
+  prevChar();
+ }
+});
+
+/* ---------- Initial setup ---------- */
+
+if(!restoreState())applyPreset();
+updateOutputs();
 togglePencil();
-syncAndRender();
-updateStats();
-renderGlyphLibrary();
-drawGuide();
+setupDrawingCanvas();
+updateUI();
+renderHandwriting();
 </script>
 </body>
 </html>
