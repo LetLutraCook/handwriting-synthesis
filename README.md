@@ -24,7 +24,13 @@
 1. Open `index.html` in a browser. No install, no server, no build step.
 2. **Training Mode:** draw the character shown, hit **Save & Next** (or press `Enter`). `Ctrl+Z` / `Ctrl+Y` undo and redo a stroke, `←`/`→` move between characters. **Next Set** starts another variant of the same character. The progress grid under the canvas shows which characters are done in the current set; click any cell to jump to it.
 3. **Typing Mode:** type your text, pick a preset or tweak the sliders (sections collapse to keep things tidy; pick a blue or black pen under *Rendering*), then **Print / Save PDF** or **Export All Page PNGs**. **Reshuffle Variation** rolls new random variants and offsets. If a character has no glyph yet, click it in the warning to jump straight to training it.
-4. Your model, text and settings are saved in the browser automatically. Use **Export Model** to keep a backup or move it to another device, and **Import Model** to load one, either replacing your model or merging it in as extra sets.
+4. **Layout Mode:** for worksheets and documents with odd-shaped spaces. Optionally load a **Document** image (a screenshot or photo of the page), then draw text boxes where your writing should go:
+   * **Rectangle** boxes for normal blanks, or **Freehand** outlines around any shape; text wraps to the shape's edges line by line.
+   * Each box can **Shrink to fit**, **Fill the shape** (grow or shrink), or use a **Fixed size**, with left/center/right alignment and inner padding. Boxes turn red if the text doesn't fit.
+   * Select a box to move it, or resize it with its corner handles. `Delete` removes it, `Ctrl+D` duplicates it, and `V` / `R` / `F` / `H` switch tools.
+   * On touch screens the canvas handles its own gestures, so the browser won't zoom or scroll the page: one finger draws, two fingers pan and pinch-zoom. Tick *Fingers only pan & zoom* to draw only with Apple Pencil or another stylus. On desktop, scroll to pan, `Ctrl`+scroll to zoom, hold `Space` to pan.
+   * **Export PNG** as transparent handwriting (lines up exactly over the document), handwriting on white, or handwriting on the document image, or **Print** it. Spacing, ink and variation settings come from Typing Mode.
+5. Your model, text and settings are saved in the browser automatically. Use **Export Model** to keep a backup or move it to another device, and **Import Model** to load one, either replacing your model or merging it in as extra sets.
 
 ---
 
