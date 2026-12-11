@@ -3,7 +3,7 @@
    updates show up whenever you're online, with the cached copy used offline.
    The PDF libraries (versioned CDN URLs that never change) are cache-first. */
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL_CACHE = 'hw-shell-' + VERSION;
 const CDN_CACHE = 'hw-cdn-' + VERSION;
 
