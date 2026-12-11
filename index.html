@@ -95,6 +95,37 @@ details.settings-section[open]>summary::before{transform:rotate(45deg)}
 .sidebar-empty{font-size:.78rem;color:var(--muted);line-height:1.5;padding:1rem 0}
 .training-options{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 1rem}
 .check-option{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;color:var(--muted)}
+/* Layout mode */
+#tab-layout.stage{max-width:none}
+.layout-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:white;border:1px solid var(--border);border-radius:14px;padding:.5rem;margin-bottom:.6rem}
+.tool-group{display:flex;gap:4px;align-items:center}
+.tool-sep{width:1px;align-self:stretch;background:var(--border);margin:0 4px}
+.tool-btn{display:inline-flex;align-items:center;gap:6px;padding:.45rem .7rem;border-radius:9px;border:1px solid transparent;background:transparent;font:inherit;font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tool-btn:hover{background:#f8fafc}
+.tool-btn.active{background:#eef2ff;color:var(--primary);border-color:#c7d2fe}
+.tool-btn:disabled{opacity:.4;cursor:default}
+.tool-btn svg{width:17px;height:17px;flex-shrink:0}
+.tool-btn.primary{background:var(--primary);color:white}
+.tool-btn.primary:hover{background:#4338ca}
+#layout-zoom{min-width:48px;text-align:center;font-size:.75rem;font-weight:700;color:var(--muted)}
+.layout-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:.8rem;align-items:start}
+.layout-stage{position:relative;height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:380px;background:#e2e8f0;border-radius:14px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}
+#layoutCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:default}
+.layout-stage[data-tool=rect] #layoutCanvas,.layout-stage[data-tool=free] #layoutCanvas{cursor:crosshair}
+.layout-stage[data-tool=pan] #layoutCanvas,.layout-stage.space-pan #layoutCanvas{cursor:grab}
+.layout-stage.panning #layoutCanvas{cursor:grabbing}
+.layout-hint{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#0f172ae6;color:white;font-size:.8rem;padding:.5rem .9rem;border-radius:20px;pointer-events:none;max-width:90%;text-align:center}
+.layout-panel{background:white;border:1px solid var(--border);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:.75rem;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto}
+.layout-panel h3{margin:0;font-size:.95rem;display:flex;justify-content:space-between;align-items:center}
+.layout-panel textarea{min-height:140px;margin:0}
+.layout-panel .btn-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.layout-panel hr{border:0;border-top:1px solid var(--border);margin:.2rem 0;width:100%}
+#box-status{min-height:1.1em}
+#box-status.bad{color:#b91c1c;font-weight:600}
+.help-list{margin:0;padding-left:1.1rem;font-size:.78rem;color:var(--muted);line-height:1.6}
+body.layout-active{overscroll-behavior:none}
+#print-layout{display:none}
+@media(max-width:900px){.layout-body{grid-template-columns:1fr}.layout-panel{max-height:none}.layout-stage{height:70vh;height:70dvh}}
 @media(max-width:900px){.training-layout{grid-template-columns:minmax(0,1fr) 240px}}
 @media(max-width:700px){
  body{display:block;overflow:auto;height:auto}
@@ -107,7 +138,10 @@ details.settings-section[open]>summary::before{transform:rotate(45deg)}
  .content-area{padding:.6rem}
  .training-layout{grid-template-columns:1fr}
  .glyph-sidebar{position:static;max-height:450px}
+ .tool-btn .lbl{display:none}
 }
+/* iOS Safari zooms the page when a field under 16px is focused. */
+@media(pointer:coarse){textarea,input:not([type=checkbox]):not([type=range]),select{font-size:16px}}
 @media print{
  @page{size:letter;margin:0}
  body{display:block;background:white;overflow:visible;height:auto}
@@ -121,6 +155,9 @@ details.settings-section[open]>summary::before{transform:rotate(45deg)}
  .page-wrap:last-child{page-break-after:auto;break-after:auto}
  .page-photo{display:none!important}
  .page-wrap canvas{width:8.5in;height:11in}
+ body.printing-layout main{display:none!important}
+ body.printing-layout #print-layout{display:block}
+ #print-layout img{display:block;width:8.5in;height:auto}
 }
 </style>
 </head>
@@ -132,6 +169,7 @@ details.settings-section[open]>summary::before{transform:rotate(45deg)}
   <span class="nav-label">Workspace</span>
   <button type="button" class="mode-btn active" id="btn-train" aria-pressed="true" onclick="switchTab('training')">Training Mode</button>
   <button type="button" class="mode-btn" id="btn-type" aria-pressed="false" onclick="switchTab('typing')">Typing Mode</button>
+  <button type="button" class="mode-btn" id="btn-layout" aria-pressed="false" onclick="switchTab('layout')">Layout Mode</button>
  </div>
  <div class="nav-group">
   <span class="nav-label">Library</span>
@@ -397,8 +435,105 @@ details.settings-section[open]>summary::before{transform:rotate(45deg)}
 <p class="small-note no-print">US Letter pages, rendered at 300 DPI. Page count is automatically determined by your text and layout. Use Print / Save PDF and select Save as PDF in the browser dialog.</p>
 </div>
 
+<div id="tab-layout" class="stage">
+ <div class="layout-toolbar no-print" role="toolbar" aria-label="Layout tools">
+  <div class="tool-group">
+   <button type="button" class="tool-btn" data-tool="select" onclick="setLayoutTool('select')" title="Select, move and resize boxes (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6z"/></svg><span class="lbl">Select</span></button>
+   <button type="button" class="tool-btn" data-tool="rect" onclick="setLayoutTool('rect')" title="Draw a rectangular text box (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5"/></svg><span class="lbl">Rectangle</span></button>
+   <button type="button" class="tool-btn" data-tool="free" onclick="setLayoutTool('free')" title="Draw any shape; text fills it edge to edge (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6c4-3 11-3 13 2s-3 6-2 9-6 4-10 1-5-9-1-12z"/></svg><span class="lbl">Freehand</span></button>
+   <button type="button" class="tool-btn" data-tool="pan" onclick="setLayoutTool('pan')" title="Pan the page (H, or hold Space)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-1V4.5a1.5 1.5 0 013 0V12m0-6.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L3.5 14a1.5 1.5 0 012.5-1.6L8 15"/></svg><span class="lbl">Pan</span></button>
+  </div>
+  <span class="tool-sep"></span>
+  <div class="tool-group">
+   <button type="button" class="tool-btn" onclick="$('layout-bg-input').click()" title="Load a screenshot or photo of the document to write on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span class="lbl">Document</span></button>
+   <button type="button" class="tool-btn" id="layout-bg-remove" onclick="removeLayoutBackground()" disabled title="Remove the document image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>
+  <span class="tool-sep"></span>
+  <div class="tool-group">
+   <button type="button" class="tool-btn" onclick="zoomLayout(.8)" title="Zoom out (Ctrl -)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+   <span id="layout-zoom">100%</span>
+   <button type="button" class="tool-btn" onclick="zoomLayout(1.25)" title="Zoom in (Ctrl +)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+   <button type="button" class="tool-btn" onclick="fitLayoutView()" title="Fit page (Ctrl 0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Fit</span></button>
+  </div>
+  <span class="tool-sep"></span>
+  <div class="tool-group" style="margin-left:auto">
+   <button type="button" class="tool-btn" onclick="reshuffleLayout()" title="Pick new random glyph variants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="lbl">Reshuffle</span></button>
+   <button type="button" class="tool-btn" onclick="printLayout()" title="Print or save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg><span class="lbl">Print</span></button>
+   <button type="button" class="tool-btn primary" onclick="exportLayoutPNG()" title="Download the page as a PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></svg><span class="lbl">Export PNG</span></button>
+  </div>
+ </div>
+ <div class="layout-body">
+  <div id="layout-stage" class="layout-stage no-print" data-tool="select">
+   <canvas id="layoutCanvas" aria-label="Page layout canvas"></canvas>
+   <div id="layout-hint" class="layout-hint">Choose <b>Rectangle</b> or <b>Freehand</b>, then draw where your text should go.</div>
+  </div>
+  <aside class="layout-panel no-print" aria-label="Text box settings">
+   <div id="lp-empty">
+    <h3>Text Boxes</h3>
+    <ol class="help-list">
+     <li>Optional: load a <b>Document</b> image (a screenshot or photo of the worksheet) to write on.</li>
+     <li>Draw a <b>Rectangle</b>, or a <b>Freehand</b> outline around any oddly shaped space.</li>
+     <li>Type the text. It wraps to the shape's edges, and shrinks to fit if it is too long.</li>
+     <li><b>Export PNG</b> (with or without the document) or <b>Print</b>.</li>
+    </ol>
+    <p class="small-note">Touch: one finger draws or moves, two fingers pan and pinch to zoom. Desktop: scroll to pan, Ctrl + scroll to zoom, hold Space to pan. Spacing, ink and variation come from Typing Mode.</p>
+   </div>
+   <div id="lp-box" class="hidden">
+    <h3>Text Box <span id="box-shape" class="status-badge">Rectangle</span></h3>
+    <textarea id="box-text" aria-label="Text for this box" placeholder="Type the text for this box..."></textarea>
+    <div class="input-group">
+     <label for="box-fit">Fit</label>
+     <select id="box-fit">
+      <option value="shrink">Shrink to fit</option>
+      <option value="fill">Fill the shape (grow or shrink)</option>
+      <option value="none">Fixed size</option>
+     </select>
+    </div>
+    <div class="input-group">
+     <label for="box-size" id="box-size-label">Text Size <output id="box-size-val"></output></label>
+     <input type="range" id="box-size" min="30" max="250" value="100">
+    </div>
+    <div class="input-group">
+     <label for="box-align">Alignment</label>
+     <select id="box-align">
+      <option value="left">Left</option>
+      <option value="center">Center</option>
+      <option value="right">Right</option>
+     </select>
+    </div>
+    <div class="input-group">
+     <label for="box-pad">Inner Padding <output id="box-pad-val"></output></label>
+     <input type="range" id="box-pad" min="0" max="150" value="20">
+    </div>
+    <div id="box-status" class="small-note" role="status"></div>
+    <div class="btn-pair">
+     <button type="button" class="btn" onclick="duplicateSelectedBox()" title="Ctrl+D">Duplicate</button>
+     <button type="button" class="btn btn-danger" onclick="deleteSelectedBox()" title="Delete">Delete</button>
+    </div>
+   </div>
+   <div id="layout-missing" class="warn-note hidden" role="status"></div>
+   <hr>
+   <h3>Page</h3>
+   <label class="check-option"><input type="checkbox" id="layout-show-bg" checked> Show document image</label>
+   <label class="check-option"><input type="checkbox" id="layout-show-outlines" checked> Show box outlines</label>
+   <label class="check-option"><input type="checkbox" id="layout-pencil-only"> Fingers only pan &amp; zoom (draw with a stylus)</label>
+   <div class="input-group">
+    <label for="layout-export">Export &amp; Print</label>
+    <select id="layout-export">
+     <option value="transparent">Handwriting only (transparent PNG)</option>
+     <option value="white">Handwriting on white</option>
+     <option value="with-bg">Handwriting on the document image</option>
+    </select>
+   </div>
+   <button type="button" class="btn btn-danger" onclick="clearLayout()">Remove All Boxes</button>
+  </aside>
+ </div>
+</div>
+
 </div>
 </main>
+<div id="print-layout"><img id="print-layout-img" alt=""></div>
+<input type="file" id="layout-bg-input" class="hidden" accept="image/*" onchange="loadLayoutBackground(event)">
 
 <input type="file" id="fileInput" class="hidden" accept=".json,application/json" onchange="loadModel(event)">
 
@@ -667,18 +802,21 @@ if('ResizeObserver' in window){
  window.addEventListener('resize',setupDrawingCanvas);
 }
 
+const TAB_BUTTONS={training:'btn-train',typing:'btn-type',layout:'btn-layout'};
+
 function switchTab(tab){
  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
- document.querySelectorAll('#btn-train,#btn-type').forEach(b=>{
-  b.classList.remove('active');
-  b.setAttribute('aria-pressed','false');
+ Object.values(TAB_BUTTONS).forEach(id=>{
+  $(id).classList.remove('active');
+  $(id).setAttribute('aria-pressed','false');
  });
  $('tab-'+tab).classList.add('active');
- const btn=$(tab==='training'?'btn-train':'btn-type');
- btn.classList.add('active');
- btn.setAttribute('aria-pressed','true');
+ $(TAB_BUTTONS[tab]).classList.add('active');
+ $(TAB_BUTTONS[tab]).setAttribute('aria-pressed','true');
  $('breadcrumb').textContent=tab[0].toUpperCase()+tab.slice(1);
+ document.body.classList.toggle('layout-active',tab==='layout');
  if(tab==='typing')renderHandwriting();
+ else if(tab==='layout')requestLayoutDraw(true);
  else setupDrawingCanvas();
 }
 
@@ -1471,15 +1609,7 @@ function renderHandwriting(){
     const drawX=x+offset.x;
     const drawY=y+(v.relativeBaseline*st.scale)+offset.y+driftY;
 
-    if(st.mode==='pencil'){
-     drawPencilStroke(page.ctx,v.strokes,drawX,drawY,st.scale,st.weight,st.pencil,rand);
-    }else{
-     page.ctx.save();
-     page.ctx.strokeStyle=st.inkColor;
-     page.ctx.lineWidth=st.weight;
-     drawSmoothStrokes(page.ctx,v.strokes,drawX,drawY,st.scale);
-     page.ctx.restore();
-    }
+    drawGlyph(page.ctx,v,drawX,drawY,st,rand);
    }
 
    x+=w;
@@ -1651,6 +1781,934 @@ document.addEventListener('keydown',e=>{
  }
 });
 
+/* ---------- Layout mode: text boxes placed on a page ---------- */
+/* Boxes are polygons in page pixels (300 DPI). Text is flowed line by line into
+   whatever horizontal room the shape has across each line's height, so a
+   freehand outline is filled edge to edge. */
+
+const STORAGE_LAYOUT='hwstudio.layout';
+const STORAGE_LAYOUT_BG='hwstudio.layoutbg';
+const HANDLE_PX=11;
+const MIN_BOX=40;
+const lStage=$('layout-stage');
+const lCanvas=$('layoutCanvas');
+const lCtx=lCanvas.getContext('2d');
+const layout={
+ boxes:[],pageH:PAGE_H,bg:null,
+ tool:'select',selectedId:null,
+ view:{z:.2,x:0,y:0},fitted:false,
+ cache:null,dirty:true,results:new Map(),missing:new Set(),
+ action:null,gesture:null,pointers:new Map(),spaceDown:false
+};
+let layoutFrame=0;
+let layoutSaveTimer=0;
+
+function isLayoutActive(){return $('tab-layout').classList.contains('active')}
+
+/* --- Geometry --- */
+
+function bboxOf(pts){
+ let x=Infinity,y=Infinity,x2=-Infinity,y2=-Infinity;
+ pts.forEach(p=>{
+  if(p.x<x)x=p.x;if(p.y<y)y=p.y;
+  if(p.x>x2)x2=p.x;if(p.y>y2)y2=p.y;
+ });
+ return{x,y,x2,y2,w:x2-x,h:y2-y};
+}
+
+function pointInPoly(pt,pts){
+ let inside=false;
+ for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+  const a=pts[i],b=pts[j];
+  if((a.y>pt.y)!==(b.y>pt.y)&&pt.x<(b.x-a.x)*(pt.y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+ }
+ return inside;
+}
+
+/* Inside spans of the polygon along a horizontal line (even-odd rule). */
+function scanIntervals(pts,y){
+ const xs=[];
+ for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+  const a=pts[i],b=pts[j];
+  if((a.y>y)!==(b.y>y))xs.push((b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x);
+ }
+ xs.sort((m,n)=>m-n);
+ const out=[];
+ for(let k=0;k+1<xs.length;k+=2)out.push([xs[k],xs[k+1]]);
+ return out;
+}
+
+function intersectIntervals(A,B){
+ const out=[];
+ let i=0,j=0;
+ while(i<A.length&&j<B.length){
+  const s=Math.max(A[i][0],B[j][0]),e=Math.min(A[i][1],B[j][1]);
+  if(e>s)out.push([s,e]);
+  if(A[i][1]<B[j][1])i++;else j++;
+ }
+ return out;
+}
+
+/* Horizontal room that stays inside the shape over the whole band top..bottom. */
+function bandIntervals(pts,top,bottom,pad,minW){
+ const N=8;
+ let acc=null;
+ for(let k=0;k<=N;k++){
+  const iv=scanIntervals(pts,top+(bottom-top)*k/N);
+  acc=acc?intersectIntervals(acc,iv):iv;
+  if(!acc.length)return[];
+ }
+ return acc.map(([s,e])=>[s+pad,e-pad]).filter(([s,e])=>e-s>=minW);
+}
+
+/* Drop points closer than minDist so freehand outlines stay light. */
+function simplifyPath(pts,minDist){
+ const out=[pts[0]];
+ for(let i=1;i<pts.length;i++){
+  const l=out[out.length-1];
+  if(Math.hypot(pts[i].x-l.x,pts[i].y-l.y)>=minDist)out.push(pts[i]);
+ }
+ return out;
+}
+
+function polyArea(pts){
+ let a=0;
+ for(let i=0,j=pts.length-1;i<pts.length;j=i++)a+=(pts[j].x+pts[i].x)*(pts[j].y-pts[i].y);
+ return Math.abs(a/2);
+}
+
+/* --- Text flow --- */
+
+/* Typical ascent/descent of the trained glyphs, in training pixels. */
+function glyphMetrics(){
+ const asc=[],desc=[];
+ Object.values(modelData).forEach(vs=>vs.forEach(v=>{
+  if(!v)return;
+  let maxY=0;
+  v.strokes.forEach(s=>s.forEach(p=>{if(p.y>maxY)maxY=p.y}));
+  asc.push(-v.relativeBaseline);
+  desc.push(Math.max(0,maxY+v.relativeBaseline));
+ }));
+ const pct=(a,q)=>{
+  if(!a.length)return 0;
+  a.sort((m,n)=>m-n);
+  return a[Math.min(a.length-1,Math.floor(a.length*q))];
+ };
+ return{asc:Math.max(20,pct(asc,.9)||110),desc:pct(desc,.9)||30};
+}
+
+/* Settings for a box at a given text size, based on the Typing Mode settings. */
+function boxSettings(base,size){
+ const t=size/100,r=t/base.textScale;
+ return{...base,textScale:t,scale:SCALE*t,
+  wordSpace:base.wordSpace*r,charSpace:base.charSpace*r,lineHeight:base.lineHeight*r,
+  weight:Math.max(1,base.weight*t),randomX:base.randomX*t,randomY:base.randomY*t,drift:base.drift*t};
+}
+
+function placeBoxText(box,st,metrics,rand){
+ const pts=box.points,bb=bboxOf(pts);
+ const asc=metrics.asc*st.scale,desc=metrics.desc*st.scale;
+ const pad=box.pad;
+ const minW=30*st.scale;
+ const out=[],segments=[],missing=new Set();
+ const randomOffset=a=>a?(rand()*2-1)*a:0;
+ const glyphW=v=>v?v.width*st.scale+st.charSpace:MISSING_GLYPH_WIDTH*st.textScale;
+ let y=bb.y,slots=[],slotIdx=0,seg=null,overflow=false;
+
+ function startSlot(){
+  const [s,e]=slots[slotIdx];
+  seg={from:out.length,start:s,end:e,x:s,count:0};
+  segments.push(seg);
+ }
+ // Moves to the next baseline (searching in small steps) that has room in the shape.
+ function nextLine(first){
+  y+=first?asc:st.lineHeight;
+  const step=Math.max(4,st.lineHeight/6);
+  while(y-asc-pad<=bb.y2){
+   // Keep text on the page even if the box hangs over its edge.
+   const iv=bandIntervals(pts,y-asc-pad,y+desc+pad,pad,0)
+    .map(([s0,e0])=>[Math.max(s0,0),Math.min(e0,PAGE_W)]).filter(([s0,e0])=>e0-s0>=minW);
+   if(iv.length){slots=iv;slotIdx=0;startSlot();return true}
+   y+=step;
+  }
+  return false;
+ }
+ function nextSlot(){
+  if(slotIdx+1<slots.length){slotIdx++;startSlot();return true}
+  return nextLine(false);
+ }
+ function place(v,off){
+  if(v){
+   const drift=Math.max(0,Math.min(1,(seg.x-bb.x)/Math.max(1,bb.w)))*st.drift;
+   out.push({v,x:seg.x+off.x,y:y+off.y+drift});
+  }
+  seg.x+=glyphW(v);
+  seg.count++;
+ }
+
+ const text=box.text.replace(/\r\n?/g,'\n');
+ if(!text.trim())return{out,segments,missing,overflow:false};
+ if(!nextLine(true))return{out,segments,missing,overflow:true};
+
+ const paras=text.split('\n');
+ outer:
+ for(let pi=0;pi<paras.length;pi++){
+  const words=paras[pi].split(/\s+/).filter(Boolean);
+  for(const word of words){
+   const chars=[...word].map(ch=>{
+    const valid=getVariants(ch);
+    if(!valid)missing.add(ch);
+    return valid?valid[Math.floor(rand()*valid.length)]:null;
+   });
+   const width=chars.reduce((s,v)=>s+glyphW(v),0);
+   const wordOff={x:randomOffset(st.randomX),y:randomOffset(st.randomY)};
+   const offFor=()=>st.offsetMode==='word'?wordOff:{x:randomOffset(st.randomX),y:randomOffset(st.randomY)};
+
+   // Find a slot the whole word fits in, moving on through slots and lines.
+   let placedWhole=false;
+   for(let guard=0;guard<10000;guard++){
+    const space=seg.count?st.wordSpace:0;
+    if(seg.x+space+width<=seg.end){
+     seg.x+=space;
+     chars.forEach(v=>place(v,offFor()));
+     placedWhole=true;
+     break;
+    }
+    if(!seg.count&&width>seg.end-seg.start){
+     // Wider than this slot: look ahead for a slot wide enough before breaking the word.
+     break;
+    }
+    if(!nextSlot()){overflow=true;break outer}
+   }
+   if(placedWhole)continue;
+
+   // The word is wider than the current slot: break it across slots, letter by letter.
+   if(seg.count){if(!nextSlot()){overflow=true;break outer}}
+   for(const v of chars){
+    if(seg.x+glyphW(v)>seg.end&&seg.count){
+     if(!nextSlot()){overflow=true;break outer}
+    }
+    if(seg.x+glyphW(v)>seg.end)overflow=true; // a single letter wider than the room
+    place(v,offFor());
+   }
+  }
+  if(pi<paras.length-1&&!nextLine(false)){
+   if(paras.slice(pi+1).some(p=>p.trim()))overflow=true;
+   break;
+  }
+ }
+
+ // Alignment within each slot.
+ if(box.align!=='left'){
+  segments.forEach((s,i)=>{
+   const to=i+1<segments.length?segments[i+1].from:out.length;
+   const used=s.x-(s.count?st.charSpace:0);
+   const free=Math.max(0,s.end-used);
+   const shift=box.align==='center'?free/2:free;
+   for(let k=s.from;k<to;k++)out[k].x+=shift;
+  });
+ }
+ return{out,segments,missing,overflow};
+}
+
+function boxRand(box){return mulberry32((renderSeed^box.seed)>>>0)}
+
+function layoutBox(box,base,metrics){
+ const run=size=>({...placeBoxText(box,boxSettings(base,size),metrics,boxRand(box)),size});
+ if(box.fit==='none'||!box.text.trim())return run(box.size);
+ let lo=10,hi=box.fit==='fill'?400:box.size;
+ const top=run(hi);
+ if(!top.overflow)return top;
+ let best=null;
+ for(let i=0;i<10;i++){
+  const mid=(lo+hi)/2;
+  const r=run(mid);
+  if(r.overflow)hi=mid;
+  else{lo=mid;best=r}
+ }
+ return best||run(lo);
+}
+
+function drawGlyph(ctx,v,x,y,st,rand){
+ if(st.mode==='pencil'){
+  drawPencilStroke(ctx,v.strokes,x,y,st.scale,st.weight,st.pencil,rand);
+ }else{
+  ctx.save();
+  ctx.strokeStyle=st.inkColor;
+  ctx.lineWidth=st.weight;
+  drawSmoothStrokes(ctx,v.strokes,x,y,st.scale);
+  ctx.restore();
+ }
+}
+
+/* Renders all boxes' handwriting into a transparent page-sized canvas. */
+function renderLayoutCache(){
+ if(!layout.cache)layout.cache=document.createElement('canvas');
+ const c=layout.cache;
+ if(c.width!==PAGE_W||c.height!==layout.pageH){c.width=PAGE_W;c.height=layout.pageH}
+ const ctx=c.getContext('2d');
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.clearRect(0,0,c.width,c.height);
+
+ const base=getSettings(),metrics=glyphMetrics();
+ layout.results.clear();
+ layout.missing=new Set();
+ layout.boxes.forEach(box=>{
+  const res=layoutBox(box,base,metrics);
+  layout.results.set(box.id,res);
+  res.missing.forEach(m=>layout.missing.add(m));
+  const st=boxSettings(base,res.size);
+  const rand=mulberry32((box.seed*31+renderSeed)>>>0);
+  res.out.forEach(p=>drawGlyph(ctx,p.v,p.x,p.y+p.v.relativeBaseline*st.scale,st,rand));
+ });
+ layout.dirty=false;
+ updateBoxStatus();
+}
+
+/* --- View --- */
+
+function requestLayoutDraw(dirty){
+ if(dirty)layout.dirty=true;
+ if(!layoutFrame)layoutFrame=requestAnimationFrame(drawLayout);
+}
+
+function fitLayoutView(){
+ const W=lCanvas.clientWidth,H=lCanvas.clientHeight;
+ if(!W||!H)return;
+ const v=layout.view;
+ v.z=Math.min((W-32)/PAGE_W,(H-32)/layout.pageH);
+ v.x=(W-PAGE_W*v.z)/2;
+ v.y=Math.max(16,(H-layout.pageH*v.z)/2);
+ layout.fitted=true;
+ requestLayoutDraw();
+}
+
+function zoomLayout(factor,cx,cy){
+ const v=layout.view;
+ if(cx===undefined){cx=lCanvas.clientWidth/2;cy=lCanvas.clientHeight/2}
+ const z=Math.max(.05,Math.min(4,v.z*factor));
+ v.x=cx-(cx-v.x)*z/v.z;
+ v.y=cy-(cy-v.y)*z/v.z;
+ v.z=z;
+ requestLayoutDraw();
+}
+
+function selectedBox(){return layout.boxes.find(b=>b.id===layout.selectedId)||null}
+
+function drawLayout(){
+ layoutFrame=0;
+ if(!isLayoutActive())return;
+ const dpr=window.devicePixelRatio||1;
+ const W=lCanvas.clientWidth,H=lCanvas.clientHeight;
+ if(!W||!H)return;
+ if(lCanvas.width!==Math.round(W*dpr)||lCanvas.height!==Math.round(H*dpr)){
+  lCanvas.width=Math.round(W*dpr);
+  lCanvas.height=Math.round(H*dpr);
+ }
+ if(!layout.fitted)fitLayoutView();
+ if(layout.dirty)renderLayoutCache();
+
+ const ctx=lCtx,v=layout.view,z=v.z;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,W,H);
+ ctx.save();
+ ctx.translate(v.x,v.y);
+ ctx.scale(z,z);
+
+ ctx.save();
+ ctx.shadowColor='rgba(15,23,42,.18)';
+ ctx.shadowBlur=18/z;
+ ctx.shadowOffsetY=4/z;
+ ctx.fillStyle='#fff';
+ ctx.fillRect(0,0,PAGE_W,layout.pageH);
+ ctx.restore();
+
+ ctx.imageSmoothingQuality='high';
+ if(layout.bg&&$('layout-show-bg').checked)ctx.drawImage(layout.bg,0,0,PAGE_W,layout.pageH);
+ ctx.drawImage(layout.cache,0,0);
+
+ const showOutlines=$('layout-show-outlines').checked;
+ layout.boxes.forEach(box=>{
+  const sel=box.id===layout.selectedId;
+  const res=layout.results.get(box.id);
+  const over=res&&res.overflow;
+  if(!showOutlines&&!sel&&!over)return;
+  ctx.beginPath();
+  box.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.closePath();
+  if(sel){ctx.fillStyle='rgba(79,70,229,.06)';ctx.fill()}
+  ctx.setLineDash(sel?[]:[7/z,6/z]);
+  ctx.lineWidth=(sel?2:1.5)/z;
+  ctx.strokeStyle=over?'#dc2626':sel?'#4f46e5':'#94a3b8';
+  ctx.stroke();
+  ctx.setLineDash([]);
+  if(!box.text.trim()){
+   const bb=bboxOf(box.points);
+   ctx.fillStyle='#94a3b8';
+   ctx.font=`600 ${13/z}px Inter,-apple-system,sans-serif`;
+   ctx.textAlign='center';
+   ctx.textBaseline='middle';
+   ctx.fillText(sel?'Type text in the panel':'Empty box',bb.x+bb.w/2,bb.y+bb.h/2);
+  }
+ });
+
+ const sel=selectedBox();
+ if(sel){
+  const bb=bboxOf(sel.points),h=HANDLE_PX/z;
+  ctx.setLineDash([4/z,4/z]);
+  ctx.strokeStyle='#4f46e5';
+  ctx.lineWidth=1/z;
+  ctx.strokeRect(bb.x,bb.y,bb.w,bb.h);
+  ctx.setLineDash([]);
+  handlePoints(bb).forEach(p=>{
+   ctx.fillStyle='#fff';
+   ctx.fillRect(p.x-h/2,p.y-h/2,h,h);
+   ctx.lineWidth=1.5/z;
+   ctx.strokeRect(p.x-h/2,p.y-h/2,h,h);
+  });
+ }
+
+ const a=layout.action;
+ if(a&&(a.type==='rect'||a.type==='free')){
+  ctx.beginPath();
+  if(a.type==='rect'){
+   ctx.rect(Math.min(a.start.x,a.cur.x),Math.min(a.start.y,a.cur.y),Math.abs(a.cur.x-a.start.x),Math.abs(a.cur.y-a.start.y));
+  }else{
+   a.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  }
+  ctx.fillStyle='rgba(79,70,229,.08)';
+  ctx.fill();
+  ctx.strokeStyle='#4f46e5';
+  ctx.lineWidth=2/z;
+  ctx.stroke();
+ }
+ ctx.restore();
+
+ $('layout-zoom').textContent=Math.round(z*PAGE_W/(8.5*96)*100)+'%'; // 100% = real paper size
+ $('layout-hint').classList.toggle('hidden',layout.boxes.length>0||!!a);
+}
+
+function handlePoints(bb){
+ return[
+  {x:bb.x,y:bb.y,k:'nw'},{x:bb.x2,y:bb.y,k:'ne'},
+  {x:bb.x,y:bb.y2,k:'sw'},{x:bb.x2,y:bb.y2,k:'se'}
+ ];
+}
+
+/* --- Box management --- */
+
+function newBoxId(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+function addBox(points,shape){
+ const box={id:newBoxId(),shape,points,text:'',size:100,fit:'shrink',align:'left',pad:20,seed:newSeed()};
+ layout.boxes.push(box);
+ selectBox(box.id);
+ requestLayoutDraw(true);
+ saveLayout();
+ return box;
+}
+
+function selectBox(id){
+ layout.selectedId=id;
+ syncBoxPanel();
+ requestLayoutDraw();
+}
+
+function deleteSelectedBox(){
+ const box=selectedBox();
+ if(!box)return;
+ if(box.text.trim()&&!confirm('Delete this text box and its text?'))return;
+ layout.boxes=layout.boxes.filter(b=>b!==box);
+ selectBox(null);
+ requestLayoutDraw(true);
+ saveLayout();
+}
+
+function duplicateSelectedBox(){
+ const box=selectedBox();
+ if(!box)return;
+ const copy={...box,id:newBoxId(),seed:newSeed(),points:box.points.map(p=>({x:p.x+60,y:p.y+60}))};
+ layout.boxes.push(copy);
+ selectBox(copy.id);
+ requestLayoutDraw(true);
+ saveLayout();
+}
+
+function clearLayout(){
+ if(!layout.boxes.length)return;
+ if(!confirm('Remove all '+layout.boxes.length+' text boxes from this page?'))return;
+ layout.boxes=[];
+ selectBox(null);
+ requestLayoutDraw(true);
+ saveLayout();
+}
+
+function setLayoutTool(tool){
+ layout.tool=tool;
+ document.querySelectorAll('[data-tool]').forEach(b=>{
+  const on=b.dataset.tool===tool;
+  b.classList.toggle('active',on);
+  b.setAttribute('aria-pressed',on);
+ });
+ lStage.dataset.tool=tool;
+}
+
+function syncBoxPanel(){
+ const box=selectedBox();
+ $('lp-empty').classList.toggle('hidden',!!box);
+ $('lp-box').classList.toggle('hidden',!box);
+ if(!box)return;
+ if(document.activeElement!==$('box-text'))$('box-text').value=box.text;
+ $('box-fit').value=box.fit;
+ $('box-size').value=box.size;
+ $('box-align').value=box.align;
+ $('box-pad').value=box.pad;
+ $('box-shape').textContent=box.shape==='free'?'Freehand':'Rectangle';
+ $('box-size-label').firstChild.textContent=box.fit==='shrink'?'Max Text Size ':'Text Size ';
+ $('box-size').disabled=box.fit==='fill';
+ updateBoxOutputs();
+ updateBoxStatus();
+}
+
+function updateBoxOutputs(){
+ $('box-size-val').textContent=val('box-size')+'%';
+ $('box-pad-val').textContent=val('box-pad')+' px';
+}
+
+function updateBoxStatus(){
+ const el=$('box-status'),box=selectedBox();
+ const missingEl=$('layout-missing');
+ if(layout.missing.size){
+  missingEl.textContent='No trained glyph for: '+[...layout.missing].sort().join('  ')+' (left blank). Train these in Training Mode.';
+  missingEl.classList.remove('hidden');
+ }else missingEl.classList.add('hidden');
+ if(!box){el.textContent='';return}
+ const res=layout.results.get(box.id);
+ el.classList.remove('bad');
+ if(!res||!box.text.trim()){el.textContent='';return}
+ if(res.overflow){
+  el.classList.add('bad');
+  el.textContent=box.fit==='none'
+   ?'Text does not fit. Enlarge the box, lower the size, or use Shrink to fit.'
+   :'Text does not fit even at the smallest size. Enlarge the box or shorten the text.';
+ }else if(box.fit==='none'){
+  el.textContent='Fits at '+box.size+'%.';
+ }else{
+  el.textContent='Rendered at '+Math.round(res.size)+'%'+(box.fit==='shrink'&&res.size<box.size-.5?' (shrunk to fit).':'.');
+ }
+}
+
+$('lp-box').addEventListener('input',e=>{
+ const box=selectedBox();
+ if(!box)return;
+ const id=e.target.id;
+ if(id==='box-text')box.text=e.target.value;
+ else if(id==='box-fit'){box.fit=e.target.value;syncBoxPanel()}
+ else if(id==='box-size')box.size=+e.target.value;
+ else if(id==='box-align')box.align=e.target.value;
+ else if(id==='box-pad')box.pad=+e.target.value;
+ updateBoxOutputs();
+ requestLayoutDraw(true);
+ saveLayout();
+});
+
+document.querySelectorAll('#layout-show-bg,#layout-show-outlines,#layout-pencil-only,#layout-export').forEach(el=>{
+ el.addEventListener('change',()=>{requestLayoutDraw();saveLayout()});
+});
+
+/* --- Pointer input: draw, select, move, resize, pan and pinch-zoom --- */
+
+function canvasPoint(e){
+ const r=lCanvas.getBoundingClientRect();
+ return{x:e.clientX-r.left,y:e.clientY-r.top};
+}
+function toPage(e){
+ const c=canvasPoint(e),v=layout.view;
+ return{x:(c.x-v.x)/v.z,y:(c.y-v.y)/v.z};
+}
+
+function hitHandle(box,p){
+ const bb=bboxOf(box.points),r=HANDLE_PX*1.6/layout.view.z;
+ return handlePoints(bb).find(h=>Math.abs(h.x-p.x)<=r&&Math.abs(h.y-p.y)<=r)||null;
+}
+
+function boxAt(p){
+ const tol=8/layout.view.z;
+ for(let i=layout.boxes.length-1;i>=0;i--){
+  const b=layout.boxes[i];
+  if(pointInPoly(p,b.points))return b;
+  const bb=bboxOf(b.points);
+  if(b.id===layout.selectedId&&p.x>=bb.x-tol&&p.x<=bb.x2+tol&&p.y>=bb.y-tol&&p.y<=bb.y2+tol)return b;
+ }
+ return null;
+}
+
+function touchPointers(){return[...layout.pointers.values()].filter(p=>p.type==='touch')}
+
+function cancelLayoutAction(){
+ const a=layout.action;
+ if(a&&(a.type==='move'||a.type==='resize'))a.box.points=a.orig;
+ layout.action=null;
+ requestLayoutDraw(true);
+}
+
+lCanvas.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ try{lCanvas.setPointerCapture(e.pointerId)}catch(err){}
+ layout.pointers.set(e.pointerId,{...canvasPoint(e),type:e.pointerType});
+
+ // Two fingers: pinch to zoom and pan, whatever the tool.
+ const touches=touchPointers();
+ if(e.pointerType==='touch'&&touches.length>=2){
+  cancelLayoutAction();
+  const [a,b]=touches,v=layout.view;
+  layout.gesture={d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,z:v.z,x:v.x,y:v.y};
+  return;
+ }
+ if(layout.gesture||layout.action)return;
+ if(e.pointerType==='mouse'&&e.button!==0&&e.button!==1)return;
+
+ const p=toPage(e),c=canvasPoint(e),v=layout.view;
+ const fingerPans=e.pointerType==='touch'&&$('layout-pencil-only').checked;
+ let tool=(e.button===1||layout.spaceDown||fingerPans)?'pan':layout.tool;
+
+ if(tool==='select'){
+  const sel=selectedBox();
+  const h=sel&&hitHandle(sel,p);
+  if(h){
+   layout.action={type:'resize',box:sel,handle:h.k,orig:sel.points.map(q=>({...q})),bb:bboxOf(sel.points)};
+   return;
+  }
+  const hit=boxAt(p);
+  selectBox(hit?hit.id:null);
+  if(hit){
+   layout.action={type:'move',box:hit,start:p,orig:hit.points.map(q=>({...q}))};
+   return;
+  }
+  tool='pan'; // dragging empty page pans
+ }
+ if(tool==='pan'){
+  layout.action={type:'pan',sx:c.x,sy:c.y,vx:v.x,vy:v.y};
+  lStage.classList.add('panning');
+ }else if(tool==='rect'){
+  layout.action={type:'rect',start:p,cur:p};
+ }else if(tool==='free'){
+  layout.action={type:'free',pts:[p]};
+ }
+ requestLayoutDraw();
+});
+
+lCanvas.addEventListener('pointermove',e=>{
+ if(!layout.pointers.has(e.pointerId))return;
+ e.preventDefault();
+ layout.pointers.set(e.pointerId,{...canvasPoint(e),type:e.pointerType});
+
+ const g=layout.gesture;
+ if(g){
+  const touches=touchPointers();
+  if(touches.length<2)return;
+  const [a,b]=touches,v=layout.view;
+  const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  const z=Math.max(.05,Math.min(4,g.z*d/g.d));
+  const px=(g.mx-g.x)/g.z,py=(g.my-g.y)/g.z;
+  v.z=z;v.x=mx-px*z;v.y=my-py*z;
+  requestLayoutDraw();
+  return;
+ }
+
+ const a=layout.action;
+ if(!a)return;
+ if(a.type==='pan'){
+  const c=canvasPoint(e);
+  layout.view.x=a.vx+c.x-a.sx;
+  layout.view.y=a.vy+c.y-a.sy;
+  requestLayoutDraw();
+  return;
+ }
+ const p=toPage(e);
+ if(a.type==='rect'){
+  a.cur=p;
+  requestLayoutDraw();
+ }else if(a.type==='free'){
+  const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+  evs.forEach(ev=>{
+   const q=toPage(ev),l=a.pts[a.pts.length-1];
+   if(Math.hypot(q.x-l.x,q.y-l.y)>=3/layout.view.z)a.pts.push(q);
+  });
+  requestLayoutDraw();
+ }else if(a.type==='move'){
+  const dx=p.x-a.start.x,dy=p.y-a.start.y;
+  a.box.points=a.orig.map(q=>({x:q.x+dx,y:q.y+dy}));
+  a.moved=true;
+  requestLayoutDraw(true);
+ }else if(a.type==='resize'){
+  const bb=a.bb;
+  let x1=bb.x,y1=bb.y,x2=bb.x2,y2=bb.y2;
+  if(a.handle.includes('w'))x1=Math.min(p.x,x2-MIN_BOX);else x2=Math.max(p.x,x1+MIN_BOX);
+  if(a.handle.includes('n'))y1=Math.min(p.y,y2-MIN_BOX);else y2=Math.max(p.y,y1+MIN_BOX);
+  const sx=(x2-x1)/Math.max(1,bb.w),sy=(y2-y1)/Math.max(1,bb.h);
+  a.box.points=a.orig.map(q=>({x:x1+(q.x-bb.x)*sx,y:y1+(q.y-bb.y)*sy}));
+  a.moved=true;
+  requestLayoutDraw(true);
+ }
+});
+
+function endLayoutPointer(e){
+ if(!layout.pointers.has(e.pointerId))return;
+ layout.pointers.delete(e.pointerId);
+ if(layout.gesture){
+  if(touchPointers().length<2)layout.gesture=null;
+  return;
+ }
+ const a=layout.action;
+ layout.action=null;
+ lStage.classList.remove('panning');
+ if(!a)return;
+ if(e.type==='pointercancel'){
+  if(a.type==='move'||a.type==='resize'){a.box.points=a.orig;requestLayoutDraw(true)}
+  requestLayoutDraw();
+  return;
+ }
+ if(a.type==='rect'){
+  const x=Math.min(a.start.x,a.cur.x),y=Math.min(a.start.y,a.cur.y);
+  const w=Math.abs(a.cur.x-a.start.x),h=Math.abs(a.cur.y-a.start.y);
+  if(w>=MIN_BOX&&h>=MIN_BOX){
+   addBox([{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}],'rect');
+   focusBoxText(e);
+  }
+ }else if(a.type==='free'){
+  const pts=simplifyPath(a.pts,6);
+  if(pts.length>=3&&polyArea(pts)>=MIN_BOX*MIN_BOX){
+   addBox(pts.map(q=>({x:Math.round(q.x),y:Math.round(q.y)})),'free');
+   focusBoxText(e);
+  }
+ }else if((a.type==='move'||a.type==='resize')&&a.moved){
+  saveLayout();
+ }
+ requestLayoutDraw();
+}
+
+/* On desktop jump straight to typing; on touch screens don't pop the keyboard over the page. */
+function focusBoxText(e){
+ if(e.pointerType==='mouse')$('box-text').focus();
+}
+
+lCanvas.addEventListener('pointerup',endLayoutPointer);
+lCanvas.addEventListener('pointercancel',endLayoutPointer);
+
+lCanvas.addEventListener('wheel',e=>{
+ e.preventDefault();
+ const c=canvasPoint(e);
+ if(e.ctrlKey||e.metaKey){
+  zoomLayout(Math.exp(-e.deltaY*.01),c.x,c.y); // trackpad pinch arrives as ctrl+wheel
+ }else{
+  layout.view.x-=e.deltaX;
+  layout.view.y-=e.deltaY;
+  requestLayoutDraw();
+ }
+},{passive:false});
+
+/* Keep iOS Safari from zooming or scrolling the whole page while working on the canvas. */
+['gesturestart','gesturechange','gestureend'].forEach(t=>{
+ document.addEventListener(t,e=>{if(isLayoutActive())e.preventDefault()},{passive:false});
+});
+lStage.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+lStage.addEventListener('contextmenu',e=>e.preventDefault());
+
+if('ResizeObserver' in window)new ResizeObserver(()=>requestLayoutDraw()).observe(lCanvas);
+else window.addEventListener('resize',()=>requestLayoutDraw());
+
+document.addEventListener('keydown',e=>{
+ if(!isLayoutActive())return;
+ const t=e.target;
+ if(t.isContentEditable||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||(t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='range'))return;
+ const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(mod&&k==='d'){e.preventDefault();duplicateSelectedBox();return}
+ if(mod&&(k==='='||k==='+')){e.preventDefault();zoomLayout(1.25);return}
+ if(mod&&k==='-'){e.preventDefault();zoomLayout(.8);return}
+ if(mod&&k==='0'){e.preventDefault();fitLayoutView();return}
+ if(mod||e.altKey)return;
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSelectedBox()}
+ else if(e.key==='Escape'){if(layout.action)cancelLayoutAction();else selectBox(null)}
+ else if(e.key===' '){e.preventDefault();layout.spaceDown=true;lStage.classList.add('space-pan')}
+ else if(k==='v')setLayoutTool('select');
+ else if(k==='r')setLayoutTool('rect');
+ else if(k==='f')setLayoutTool('free');
+ else if(k==='h')setLayoutTool('pan');
+});
+document.addEventListener('keyup',e=>{
+ if(e.key===' '){layout.spaceDown=false;lStage.classList.remove('space-pan')}
+});
+
+/* --- Background document --- */
+
+function loadLayoutBackground(e){
+ const file=e.target.files[0];
+ e.target.value='';
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=ev=>setLayoutBackground(ev.target.result,true);
+ reader.onerror=()=>alert('Could not read that image.');
+ reader.readAsDataURL(file);
+}
+
+function setLayoutBackground(src,isNew){
+ const img=new Image();
+ img.onload=()=>{
+  layout.bg=img;
+  if(isNew){
+   const oldH=layout.pageH;
+   layout.pageH=Math.max(200,Math.round(PAGE_W*img.naturalHeight/img.naturalWidth));
+   if(oldH!==layout.pageH&&layout.boxes.length)
+    showSaveStatus('Page resized to match the image');
+   storeLayoutBackground(img);
+   $('layout-show-bg').checked=true;
+   if(layout.boxes.length===0)$('layout-export').value='with-bg';
+   saveLayout();
+  }
+  $('layout-bg-remove').disabled=false;
+  layout.fitted=false;
+  requestLayoutDraw(true);
+ };
+ img.onerror=()=>{if(isNew)alert('Could not load that image.')};
+ img.src=src;
+}
+
+/* Stored at page resolution as JPEG to stay within browser storage limits. */
+function storeLayoutBackground(img){
+ try{
+  const c=document.createElement('canvas');
+  const s=Math.min(1,PAGE_W/img.naturalWidth);
+  c.width=Math.round(img.naturalWidth*s);
+  c.height=Math.round(img.naturalHeight*s);
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage(img,0,0,c.width,c.height);
+  try{localStorage.setItem(STORAGE_LAYOUT_BG,c.toDataURL('image/jpeg',.85))}
+  catch(err){
+   try{localStorage.removeItem(STORAGE_LAYOUT_BG)}catch(e2){}
+   showSaveStatus('Background too large to keep after reload',true);
+  }
+ }catch(err){}
+}
+
+function removeLayoutBackground(){
+ layout.bg=null;
+ layout.pageH=PAGE_H;
+ try{localStorage.removeItem(STORAGE_LAYOUT_BG)}catch(err){}
+ $('layout-bg-remove').disabled=true;
+ $('layout-export').value='transparent';
+ layout.fitted=false;
+ requestLayoutDraw(true);
+ saveLayout();
+}
+
+/* --- Output --- */
+
+function composeLayoutPage(){
+ if(layout.dirty)renderLayoutCache();
+ const mode=val('layout-export');
+ const c=document.createElement('canvas');
+ c.width=PAGE_W;
+ c.height=layout.pageH;
+ const ctx=c.getContext('2d');
+ if(mode!=='transparent'){
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,c.width,c.height);
+ }
+ if(mode==='with-bg'&&layout.bg){
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(layout.bg,0,0,PAGE_W,layout.pageH);
+ }
+ ctx.drawImage(layout.cache,0,0);
+ return c;
+}
+
+function exportLayoutPNG(){
+ if(!layout.boxes.some(b=>b.text.trim())){
+  alert('Add a text box and type some text first.');
+  return;
+ }
+ composeLayoutPage().toBlob(blob=>{
+  if(!blob){alert('PNG export failed.');return}
+  downloadBlob(blob,'handwriting-layout.png');
+ },'image/png');
+}
+
+function prepareLayoutPrint(){
+ const img=$('print-layout-img');
+ const mode=$('layout-export').value;
+ if(mode==='transparent')$('layout-export').value='white';
+ img.src=composeLayoutPage().toDataURL('image/png');
+ $('layout-export').value=mode;
+ document.body.classList.add('printing-layout');
+}
+
+function printLayout(){
+ prepareLayoutPrint();
+ window.print();
+}
+window.addEventListener('beforeprint',()=>{
+ if(isLayoutActive()&&!document.body.classList.contains('printing-layout'))prepareLayoutPrint();
+});
+window.addEventListener('afterprint',()=>{
+ document.body.classList.remove('printing-layout');
+ $('print-layout-img').removeAttribute('src');
+});
+
+function reshuffleLayout(){
+ renderSeed=newSeed();
+ saveSettings();
+ requestLayoutDraw(true);
+}
+
+/* --- Persistence --- */
+
+function saveLayout(){
+ clearTimeout(layoutSaveTimer);
+ layoutSaveTimer=setTimeout(()=>{
+  storageSet(STORAGE_LAYOUT,JSON.stringify({
+   boxes:layout.boxes,pageH:layout.pageH,
+   showBg:$('layout-show-bg').checked,
+   outlines:$('layout-show-outlines').checked,
+   pencilOnly:$('layout-pencil-only').checked,
+   exportMode:val('layout-export')
+  }));
+ },300);
+}
+
+function restoreLayout(){
+ const raw=storageGet(STORAGE_LAYOUT);
+ if(raw){
+  try{
+   const s=JSON.parse(raw);
+   if(Array.isArray(s.boxes)){
+    layout.boxes=s.boxes.filter(b=>b&&Array.isArray(b.points)&&b.points.length>=3).map(b=>({
+     id:String(b.id||newBoxId()),
+     shape:b.shape==='free'?'free':'rect',
+     points:b.points.map(p=>({x:+p.x||0,y:+p.y||0})),
+     text:typeof b.text==='string'?b.text:'',
+     size:Number.isFinite(+b.size)?+b.size:100,
+     fit:['shrink','fill','none'].includes(b.fit)?b.fit:'shrink',
+     align:['left','center','right'].includes(b.align)?b.align:'left',
+     pad:Number.isFinite(+b.pad)?+b.pad:20,
+     seed:Number.isFinite(+b.seed)?(+b.seed>>>0):newSeed()
+    }));
+   }
+   if(Number.isFinite(+s.pageH)&&+s.pageH>=200)layout.pageH=+s.pageH;
+   if(typeof s.showBg==='boolean')$('layout-show-bg').checked=s.showBg;
+   if(typeof s.outlines==='boolean')$('layout-show-outlines').checked=s.outlines;
+   if(typeof s.pencilOnly==='boolean')$('layout-pencil-only').checked=s.pencilOnly;
+   if(['transparent','white','with-bg'].includes(s.exportMode))$('layout-export').value=s.exportMode;
+  }catch(err){}
+ }
+ const bg=storageGet(STORAGE_LAYOUT_BG);
+ if(bg)setLayoutBackground(bg,false);
+ setLayoutTool('select');
+ syncBoxPanel();
+}
+
 /* Remember which settings sections are expanded. */
 (function(){
  const KEY='hwstudio.sections';
@@ -1670,6 +2728,7 @@ updateOutputs();
 togglePencil();
 setupDrawingCanvas();
 updateUI();
+restoreLayout();
 renderHandwriting();
 </script>
 </body>
