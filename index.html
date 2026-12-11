@@ -3290,6 +3290,32 @@ lCanvas.addEventListener('wheel',e=>{
  }
 },{passive:false});
 
+/* iOS Safari still double-tap-zooms on some controls (disabled buttons, gaps
+   between buttons) despite touch-action: manipulation. Cancel a quick second
+   tap outside text fields and the canvas, and deliver it as a normal click so
+   rapid taps on Undo and friends still register. */
+(()=>{
+ let lastEnd=0,start=null;
+ const editable=t=>t.closest('input,textarea,select,[contenteditable="true"]');
+ document.addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  start=e.touches.length===1?{x:t.clientX,y:t.clientY}:null;
+ },{passive:true});
+ document.addEventListener('touchend',e=>{
+  if(e.touches.length||e.changedTouches.length!==1)return;
+  const now=e.timeStamp,quick=now-lastEnd<350;
+  lastEnd=now;
+  const t=e.target instanceof Element?e.target:e.target.parentElement;
+  if(!quick||!t||t===lCanvas||editable(t))return;
+  e.preventDefault(); // stops the zoom (and the browser's own click)
+  const c=e.changedTouches[0];
+  const still=start&&Math.hypot(c.clientX-start.x,c.clientY-start.y)<10;
+  const target=still&&t.closest('button,a[href],label,summary,[role=button],[onclick]');
+  if(target&&!target.disabled)target.click();
+  lastEnd=0; // a third tap counts as the first of a new pair
+ },{passive:false});
+})();
+
 /* Keep iOS Safari from zooming or scrolling the whole page while working on the canvas. */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>{
  document.addEventListener(t,e=>{if(isLayoutActive())e.preventDefault()},{passive:false});
