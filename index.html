@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="description" content="Train your own handwriting stroke by stroke, then type text and render it as printable handwritten pages.">
 <meta name="theme-color" content="#f9f9fb">
 <link rel="manifest" href="manifest.webmanifest">
@@ -184,6 +184,10 @@ body.layout-active .content-area{padding:0}
 .nb-pop textarea{min-height:96px;margin:0;padding:10px;font-size:15px;background:var(--fill);border-radius:var(--radius-sm)}
 .pop-head{display:flex;justify-content:space-between;align-items:center}
 .pop-title{font-size:15px;font-weight:600;color:var(--text)}
+/* No double-tap-to-zoom anywhere (iOS honours touch-action through ancestors). */
+html,body,button,a,label,summary,select,input,textarea,[role=button]{touch-action:manipulation}
+.smooth-row{display:flex;flex-direction:column;gap:2px;min-width:190px}
+.smooth-row label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
 .pop-x{border:0;background:var(--fill);border-radius:50%;width:24px;height:24px;cursor:pointer;color:var(--muted);padding:0;display:flex;align-items:center;justify-content:center}
 .pop-x svg{width:13px;height:13px}
 .pop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
@@ -1926,7 +1930,7 @@ const layout={
  content:new Map(), // page index -> {canvas,dirty}: rendered text and ink
  thumbs:new Map(),  // page index -> {el,canvas,dirty,bg}
  tool:'text',
- ink:{pen:{color:INK_PRESETS.pen.colors[0],width:7},highlighter:{color:INK_PRESETS.highlighter.colors[0],width:42},eraser:22},
+ ink:{pen:{color:INK_PRESETS.pen.colors[0],width:7},highlighter:{color:INK_PRESETS.highlighter.colors[0],width:42},eraser:22,smoothing:50},
  sel:{page:-1,ids:new Set()},
  view:{z:.3,x:0,y:24},fitted:false,
  results:new Map(),missing:new Set(),
@@ -1997,6 +2001,61 @@ function bandIntervals(pts,top,bottom,pad,minW){
   if(!acc.length)return[];
  }
  return acc.map(([s,e])=>[s+pad,e-pad]).filter(([s,e])=>e-s>=minW);
+}
+
+/* Stroke smoothing (pen and highlighter).
+   The raw pointer path is resampled at an even spacing, then each point is
+   replaced by a Gaussian-weighted average of its neighbours. The window shrinks
+   symmetrically near the ends, so a stroke still starts and ends exactly where
+   the pen touched down and lifted. Widths are in screen pixels (divided by the
+   zoom), so it feels the same at any zoom and zooming in allows finer detail.
+   Finally Ramer-Douglas-Peucker drops points the curve doesn't need. */
+function smoothInkPath(raw,amount,zoom){
+ if(raw.length<3||!(amount>0))return raw.map(q=>({x:q.x,y:q.y}));
+ const step=1.5/zoom;
+ // 1. Resample at even arc-length spacing.
+ const pts=[{x:raw[0].x,y:raw[0].y}];
+ let carry=0;
+ for(let i=1;i<raw.length;i++){
+  const a=raw[i-1],b=raw[i];
+  const len=Math.hypot(b.x-a.x,b.y-a.y);
+  if(!len)continue;
+  let t=step-carry;
+  while(t<=len){pts.push({x:a.x+(b.x-a.x)*t/len,y:a.y+(b.y-a.y)*t/len});t+=step}
+  carry=len-(t-step);
+ }
+ const end=raw[raw.length-1],lp=pts[pts.length-1];
+ if(Math.hypot(end.x-lp.x,end.y-lp.y)>step*.25)pts.push({x:end.x,y:end.y});
+ else pts[pts.length-1]={x:end.x,y:end.y};
+ const n=pts.length;
+ if(n<3)return pts;
+ // 2. Gaussian smoothing with ends pinned.
+ const sigma=(1+amount/100*10)/1.5; // in samples: 1..11 screen px
+ const R=Math.ceil(sigma*2.5);
+ const w=[];for(let k=0;k<=R;k++)w.push(Math.exp(-k*k/(2*sigma*sigma)));
+ const out=new Array(n);
+ for(let i=0;i<n;i++){
+  const h=Math.min(R,i,n-1-i);
+  let sx=0,sy=0,sw=0;
+  for(let k=-h;k<=h;k++){const wk=w[Math.abs(k)];sx+=pts[i+k].x*wk;sy+=pts[i+k].y*wk;sw+=wk}
+  out[i]={x:sx/sw,y:sy/sw};
+ }
+ // 3. Drop points the curve doesn't need.
+ return rdpSimplify(out,.25/zoom);
+}
+
+function rdpSimplify(pts,eps){
+ const n=pts.length;
+ if(n<3)return pts;
+ const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;
+ const stack=[[0,n-1]];
+ while(stack.length){
+  const [a,b]=stack.pop();
+  let best=-1,bd=eps;
+  for(let i=a+1;i<b;i++){const d=distToSegment(pts[i],pts[a],pts[b]);if(d>bd){bd=d;best=i}}
+  if(best>=0){keep[best]=1;stack.push([a,best],[best,b])}
+ }
+ return pts.filter((_,i)=>keep[i]);
 }
 
 /* Drop points closer than minDist so freehand outlines stay light. */
@@ -2825,6 +2884,15 @@ function openToolOptions(tool,anchor){
   });
   pop.appendChild(colors);
   pop.appendChild(sizeRow(preset.widths,cur.width,w=>{cur.width=w},cur.color,false,tool));
+  const sm=document.createElement('div');
+  sm.className='smooth-row';
+  sm.innerHTML='<label for="ink-smoothing">Smoothing <output for="ink-smoothing"></output></label><input type="range" id="ink-smoothing" min="0" max="100" step="5">';
+  const range=sm.querySelector('input'),outEl=sm.querySelector('output');
+  range.value=layout.ink.smoothing;
+  outEl.textContent=layout.ink.smoothing?layout.ink.smoothing+'%':'Off';
+  range.addEventListener('input',()=>{layout.ink.smoothing=+range.value;outEl.textContent=range.value>0?range.value+'%':'Off'});
+  range.addEventListener('change',()=>saveLayout());
+  pop.appendChild(sm);
  }
  const r=anchor.getBoundingClientRect(),host=$('tab-layout').getBoundingClientRect();
  pop.style.left=Math.max(8,r.left-host.left+r.width/2-110)+'px';
@@ -3026,7 +3094,7 @@ lCanvas.addEventListener('pointerdown',e=>{
  }else if(tool==='pen'||tool==='highlighter'){
   clearSelection();
   const o=layout.ink[tool];
-  layout.action={type:'ink',page,stroke:{id:newId('k'),tool,color:o.color,width:o.width,points:[p]}};
+  layout.action={type:'ink',page,raw:[p],zoom:layout.view.z,stroke:{id:newId('k'),tool,color:o.color,width:o.width,points:[p]}};
  }else if(tool==='eraser'){
   clearSelection();
   layout.action={type:'erase',page,cursor:c,erased:false};
@@ -3092,9 +3160,10 @@ lCanvas.addEventListener('pointermove',e=>{
   });
  }else if(a.type==='ink'){
   evs.forEach(ev=>{
-   const q=toPage(ev,a.page),l=a.stroke.points[a.stroke.points.length-1];
-   if(Math.hypot(q.x-l.x,q.y-l.y)>=1.5/layout.view.z)a.stroke.points.push(q);
+   const q=toPage(ev,a.page),l=a.raw[a.raw.length-1];
+   if(Math.hypot(q.x-l.x,q.y-l.y)>=1/a.zoom)a.raw.push(q);
   });
+  a.stroke.points=smoothInkPath(a.raw,layout.ink.smoothing,a.zoom);
  }else if(a.type==='erase'){
   a.cursor=c;
   evs.forEach(ev=>eraseAt(toPage(ev,a.page)));
@@ -3160,7 +3229,8 @@ function endLayoutPointer(e){
   }
  }else if(a.type==='ink'){
   const s=a.stroke;
-  s.points=simplifyPath(s.points,1.2).map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10}));
+  s.points=(layout.ink.smoothing>0?smoothInkPath(a.raw,layout.ink.smoothing,a.zoom):simplifyPath(a.raw,1.2))
+   .map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10}));
   pushHistory();
   layout.pages[a.page].ink.push(s);
   markPageDirty(a.page);
@@ -3927,6 +3997,7 @@ function restoreLayout(){
      if(o&&INK_PRESETS[t].widths.includes(o.width))layout.ink[t].width=o.width;
     });
     if(ERASER_SIZES.includes(s.ink.eraser))layout.ink.eraser=s.ink.eraser;
+    if(Number.isFinite(s.ink.smoothing))layout.ink.smoothing=Math.max(0,Math.min(100,Math.round(s.ink.smoothing)));
    }
    if(typeof s.thumbs==='boolean'&&!overlayThumbsQuery.matches)thumbs=s.thumbs;
    if(typeof s.showBg==='boolean')$('layout-show-bg').checked=s.showBg;
