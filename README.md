@@ -22,9 +22,9 @@
 
 ## How to Use
 1. Open `index.html` in a browser. No install, no server, no build step.
-2. **Training Mode:** draw the character shown, hit **Save & Next** (or press `Enter`). `Ctrl+Z` undoes a stroke, `←`/`→` move between characters. **Next Set** starts another variant of the same character.
-3. **Typing Mode:** type your text, pick a preset or tweak the sliders, then **Print / Save PDF** or **Export All Page PNGs**. **Reshuffle Variation** rolls new random variants and offsets.
-4. Your model, text and settings are saved in the browser automatically. Use **Export Model** to keep a backup or move it to another device, and **Import Model** to load one.
+2. **Training Mode:** draw the character shown, hit **Save & Next** (or press `Enter`). `Ctrl+Z` / `Ctrl+Y` undo and redo a stroke, `←`/`→` move between characters. **Next Set** starts another variant of the same character. The progress grid under the canvas shows which characters are done in the current set; click any cell to jump to it.
+3. **Typing Mode:** type your text, pick a preset or tweak the sliders (sections collapse to keep things tidy; pick a blue or black pen under *Rendering*), then **Print / Save PDF** or **Export All Page PNGs**. **Reshuffle Variation** rolls new random variants and offsets. If a character has no glyph yet, click it in the warning to jump straight to training it.
+4. Your model, text and settings are saved in the browser automatically. Use **Export Model** to keep a backup or move it to another device, and **Import Model** to load one, either replacing your model or merging it in as extra sets.
 
 ---
 

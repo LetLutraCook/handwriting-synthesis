@@ -59,6 +59,23 @@ select{padding:.55rem;border:1px solid var(--border);border-radius:8px;backgroun
 .warn-note{font-size:.78rem;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:.6rem .8rem;line-height:1.5;word-break:break-word}
 kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--border);border-radius:4px;padding:0 4px}
 .hidden{display:none!important}
+details.settings-section{margin-bottom:.4rem}
+details.settings-section>summary{cursor:pointer;list-style:none;font-weight:700;font-size:.95rem;padding:.55rem 0;display:flex;align-items:center;gap:8px;user-select:none}
+details.settings-section>summary::-webkit-details-marker{display:none}
+details.settings-section>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.settings-section[open]>summary::before{transform:rotate(45deg)}
+.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;font-weight:700;color:var(--muted);margin:1rem 0 .4rem}
+.progress-bar{height:6px;background:#eef2ff;border-radius:6px;overflow:hidden;margin-bottom:.6rem}
+.progress-bar>div{height:100%;background:var(--primary);transition:width .2s}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:4px}
+.char-cell{height:30px;border:1px solid var(--border);border-radius:6px;background:white;font:inherit;font-size:.85rem;cursor:pointer;color:var(--muted);padding:0}
+.char-cell:hover{border-color:#c7d2fe}
+.char-cell.done{background:#eef2ff;color:var(--primary);border-color:#c7d2fe;font-weight:700}
+.char-cell.current{outline:2px solid var(--primary);outline-offset:1px;color:var(--text)}
+.missing-chip{font:inherit;font-weight:700;background:white;border:1px solid #fcd34d;border-radius:6px;padding:0 7px;margin:2px;cursor:pointer;color:#92400e}
+.missing-chip:hover{background:#fef3c7}
+.settings-actions{display:flex;justify-content:flex-end;margin:-.2rem 0 .4rem}
+.link-btn{background:none;border:0;color:var(--primary);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;padding:.2rem}
 .section-title{margin:1.2rem 0 .65rem;font-size:.95rem}
 
 .training-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:1rem;align-items:start}
@@ -159,8 +176,9 @@ kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--borde
 
     <canvas id="drawCanvas" aria-label="Drawing area for the current character"></canvas>
 
-    <div class="btn-row">
+    <div class="btn-row" style="grid-template-columns:repeat(4,1fr)">
      <button type="button" class="btn" onclick="undoStroke()">Undo</button>
+     <button type="button" class="btn" onclick="redoStroke()">Redo</button>
      <button type="button" class="btn" onclick="clearCanvas()">Clear</button>
      <button type="button" class="btn btn-primary" onclick="saveCurrentLetter()">Save &amp; Next</button>
     </div>
@@ -176,7 +194,11 @@ kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--borde
     </div>
 
     <p class="small-note">Select a saved glyph in the library to load it for editing. Saving an edited glyph replaces that specific set entry. Your model is saved in this browser automatically; use Export Model for a backup.<br>
-    Shortcuts: <kbd>Enter</kbd> save &amp; next · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>←</kbd> / <kbd>→</kbd> previous / skip</p>
+    Shortcuts: <kbd>Enter</kbd> save &amp; next · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo · <kbd>←</kbd> / <kbd>→</kbd> previous / skip</p>
+
+    <div class="progress-head"><span id="progress-label">Set 1 progress</span><span id="progress-count">0 / 0</span></div>
+    <div class="progress-bar"><div id="progress-fill" style="width:0"></div></div>
+    <div id="char-grid" class="char-grid" aria-label="Characters in this set; click one to jump to it"></div>
    </div>
   </div>
 
@@ -200,7 +222,7 @@ kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--borde
 <div id="typing-controls" class="panel no-print">
 <textarea id="textInput" aria-label="Text to render" placeholder="Type here to test your handwriting..."></textarea>
 
-<h4 class="section-title">Presets</h4>
+<details class="settings-section" open data-section="Presets"><summary>Presets</summary>
 <div class="settings-bar">
  <div class="input-group">
   <label for="preset">Handwriting Preset</label>
@@ -215,8 +237,9 @@ kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--borde
   </select>
  </div>
 </div>
+</details>
 
-<h4 class="section-title">Spacing &amp; Size</h4>
+<details class="settings-section" open data-section="Spacing &amp; Size"><summary>Spacing &amp; Size</summary>
 <div class="settings-bar">
  <div class="input-group">
   <label for="text-size">Text Size <output id="text-size-val" for="text-size"></output></label>
@@ -239,8 +262,9 @@ kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--borde
   <input type="range" id="ink-weight" min="1" max="10" value="4">
  </div>
 </div>
+</details>
 
-<h4 class="section-title">Natural Variation</h4>
+<details class="settings-section" data-section="Natural Variation"><summary>Natural Variation</summary>
 <div class="settings-bar">
  <div class="input-group">
   <label for="random-x">Random X Offset <output id="random-x-val" for="random-x"></output></label>
@@ -262,8 +286,9 @@ kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--borde
   <input type="range" id="drift" min="0" max="80" value="0">
  </div>
 </div>
+</details>
 
-<h4 class="section-title">Page Layout</h4>
+<details class="settings-section" data-section="Page Layout"><summary>Page Layout</summary>
 <div class="settings-bar">
  <div class="input-group">
   <label for="margin-top">Top Margin <output id="margin-top-val" for="margin-top"></output></label>
@@ -282,14 +307,25 @@ kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--borde
   <input type="range" id="margin-right" min=".2" max="1.5" step=".05" value=".55">
  </div>
 </div>
+</details>
 
-<h4 class="section-title">Rendering &amp; Underline</h4>
+<details class="settings-section" data-section="Rendering &amp; Underline"><summary>Rendering &amp; Underline</summary>
 <div class="settings-bar">
  <div class="input-group">
   <label for="render-mode">Writing Tool</label>
   <select id="render-mode">
    <option value="ink">Ink</option>
    <option value="pencil">Pencil / Graphite</option>
+  </select>
+ </div>
+ <div class="input-group">
+  <label for="ink-color">Ink Color</label>
+  <select id="ink-color">
+   <option value="#1e293b">Black</option>
+   <option value="#1f3a93">Blue</option>
+   <option value="#374151">Dark Gray</option>
+   <option value="#9f1d1d">Red</option>
+   <option value="#14532d">Green</option>
   </select>
  </div>
  <div class="input-group">
@@ -306,7 +342,7 @@ kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--borde
  <div class="input-group">
   <label for="underline-color">Underline Color</label>
   <select id="underline-color">
-   <option value="black">Black</option>
+   <option value="black">Same as Ink</option>
    <option value="pencil">Pencil / Graphite</option>
   </select>
  </div>
@@ -315,8 +351,9 @@ kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--borde
   <input type="range" id="underline-thickness" min="1" max="12" value="2">
  </div>
 </div>
+</details>
 
-<h4 class="section-title">Paper Alignment</h4>
+<details class="settings-section" data-section="Paper Alignment"><summary>Paper Alignment</summary>
 <div class="settings-bar">
  <div class="input-group">
   <label for="photo-input">Paper Photograph</label>
@@ -344,8 +381,9 @@ kbd{font:inherit;font-size:.7rem;background:#f1f5f9;border:1px solid var(--borde
   <button type="button" class="btn" onclick="clearPaperPhoto()">Remove Photo</button>
  </div>
 </div>
-
 <p class="small-note">The photograph is an alignment guide only. It is not included in exported PNGs or printed PDFs.</p>
+</details>
+<div class="settings-actions"><button type="button" class="link-btn" onclick="resetSettings()">Reset settings to defaults</button></div>
 
 <div class="toolbar">
  <button type="button" class="btn btn-primary" onclick="printPages()">Print / Save PDF</button>
@@ -441,6 +479,7 @@ const PRESET_KEYS=new Set(Object.keys(presets.natural));
 let globalIdx=0;
 let modelData={};
 let letterStrokes=[];
+let redoStack=[];
 let isDrawing=false;
 let activePointer=null;
 let currentPath=[];
@@ -812,6 +851,7 @@ function endDraw(e){
   currentPath.push({x:p.x+.1,y:p.y});
  }
  letterStrokes.push(currentPath);
+ redoStack=[];
  currentPath=[];
  isDrawing=false;
  activePointer=null;
@@ -877,17 +917,56 @@ function updateUI(){
  updateStats();
  clearCanvas();
  renderGlyphLibrary();
+ renderProgress();
  saveSettings();
 }
 
 function clearCanvas(){
  letterStrokes=[];
+ redoStack=[];
  drawGuide();
 }
 
 function undoStroke(){
- letterStrokes.pop();
+ if(letterStrokes.length)redoStack.push(letterStrokes.pop());
  drawGuide();
+}
+
+function redoStroke(){
+ if(redoStack.length)letterStrokes.push(redoStack.pop());
+ drawGuide();
+}
+
+/* Jump the trainer to a character in the current set (or set 1 if given). */
+function jumpToChar(char,variantIdx){
+ const v=variantIdx??getDatasetInfo(globalIdx).variantIdx;
+ const idx=getEntryIndex(char,v);
+ if(idx<0)return;
+ if(modelData[char]&&modelData[char][v]){loadEntry(char,v);return}
+ globalIdx=idx;
+ selectedEntry=null;
+ updateUI();
+}
+
+function renderProgress(){
+ const info=getDatasetInfo(globalIdx);
+ let done=0;
+ const frag=document.createDocumentFragment();
+ alphabet.forEach(ch=>{
+  const has=!!(modelData[ch]&&modelData[ch][info.variantIdx]);
+  if(has)done++;
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='char-cell'+(has?' done':'')+(ch===info.char?' current':'');
+  b.textContent=ch;
+  b.title=(has?'Trained: ':'Not trained: ')+ch;
+  b.addEventListener('click',()=>jumpToChar(ch));
+  frag.appendChild(b);
+ });
+ $('char-grid').replaceChildren(frag);
+ $('progress-label').textContent='Set '+info.setNum+' progress';
+ $('progress-count').textContent=done+' / '+alphabet.length;
+ $('progress-fill').style.width=(done/alphabet.length*100)+'%';
 }
 
 function loadEntry(char,variantIdx){
@@ -1080,9 +1159,17 @@ function loadModel(e){
    return;
   }
   const existing=countVariants(modelData);
-  if(existing&&!confirm('Replace your current model ('+existing+' variants) with the imported one ('+result.count+' variants)?'))return;
-
-  modelData=result.model;
+  if(existing){
+   const choice=prompt('You already have '+existing+' variants. The file has '+result.count+'.\n\n'+
+    'Type M to MERGE (imported glyphs are added as extra sets), or R to REPLACE your current model.','M');
+   if(choice===null)return;
+   const c=choice.trim().toUpperCase();
+   if(c==='M')modelData=mergeModels(modelData,result.model);
+   else if(c==='R')modelData=result.model;
+   else return;
+  }else{
+   modelData=result.model;
+  }
   selectedEntry=null;
   saveModel();
   updateUI();
@@ -1090,6 +1177,16 @@ function loadModel(e){
  };
  r.onerror=()=>alert('Could not read model file.');
  r.readAsText(file);
+}
+
+function mergeModels(base,extra){
+ const out={};
+ Object.entries(base).forEach(([ch,v])=>{out[ch]=v.slice()});
+ Object.entries(extra).forEach(([ch,vs])=>{
+  const target=out[ch]||(out[ch]=[]);
+  vs.forEach(v=>{if(v)target.push(v)});
+ });
+ return out;
 }
 
 /* ---------- Typing settings ---------- */
@@ -1125,6 +1222,15 @@ $('typing-controls').addEventListener('input',e=>{
 document.querySelectorAll('#set-trail,#typed-reference,#show-baseline').forEach(el=>{
  el.addEventListener('change',()=>{drawGuide();saveSettings()});
 });
+
+function resetSettings(){
+ if(!confirm('Reset all typing settings to the Natural preset?'))return;
+ $('preset').value='natural';
+ $('ink-color').value='#1e293b';
+ ['margin-top','margin-bottom','margin-left','margin-right'].forEach(id=>{$(id).value=.55});
+ applyPreset();
+ saveSettings();
+}
 
 function applyPreset(){
  const preset=presets[val('preset')];
@@ -1225,7 +1331,8 @@ function getSettings(){
   underlineColor:val('underline-color'),
   underlineWeight:+val('underline-thickness')*(DPI/96),
   mode:val('render-mode'),
-  pencil:+val('pencil-strength')
+  pencil:+val('pencil-strength'),
+  inkColor:val('ink-color')||'#1e293b'
  };
 }
 
@@ -1307,7 +1414,7 @@ function renderHandwriting(){
   ctx.save();
   ctx.lineWidth=st.underlineWeight;
   ctx.lineCap='round';
-  ctx.strokeStyle=st.underlineColor==='pencil'?'rgba(48,45,41,.7)':'#1e293b';
+  ctx.strokeStyle=st.underlineColor==='pencil'?'rgba(48,45,41,.7)':st.inkColor;
   ctx.beginPath();
   ctx.moveTo(st.left,underlineY);
   ctx.lineTo(rightEdge,underlineY);
@@ -1368,7 +1475,7 @@ function renderHandwriting(){
      drawPencilStroke(page.ctx,v.strokes,drawX,drawY,st.scale,st.weight,st.pencil,rand);
     }else{
      page.ctx.save();
-     page.ctx.strokeStyle='#1e293b';
+     page.ctx.strokeStyle=st.inkColor;
      page.ctx.lineWidth=st.weight;
      drawSmoothStrokes(page.ctx,v.strokes,drawX,drawY,st.scale);
      page.ctx.restore();
@@ -1410,10 +1517,26 @@ function showMissingGlyphs(missing){
   el.classList.add('hidden');
   return;
  }
- const list=[...missing].sort((a,b)=>a.localeCompare(b)).join('  ');
- el.textContent=countVariants(modelData)
-  ?'No trained glyph yet for: '+list+' (left as a blank gap). Train these in Training Mode.'
-  :'No glyphs trained yet. Switch to Training Mode, draw some characters, then come back here.';
+ el.replaceChildren();
+ if(!countVariants(modelData)){
+  el.textContent='No glyphs trained yet. Switch to Training Mode, draw some characters, then come back here.';
+ }else{
+  el.append('No trained glyph yet for (left as a blank gap; click one to train it): ');
+  [...missing].sort((a,b)=>a.localeCompare(b)).forEach(ch=>{
+   const b=document.createElement('button');
+   b.type='button';
+   b.className='missing-chip';
+   b.textContent=ch;
+   if(alphabet.includes(ch)){
+    b.title='Train '+ch;
+    b.addEventListener('click',()=>{switchTab('training');jumpToChar(ch,0)});
+   }else{
+    b.disabled=true;
+    b.title='This character is not in the training alphabet';
+   }
+   el.appendChild(b);
+  });
+ }
  el.classList.remove('hidden');
 }
 
@@ -1511,6 +1634,9 @@ document.addEventListener('keydown',e=>{
  if(mod&&!e.shiftKey&&e.key.toLowerCase()==='z'){
   e.preventDefault();
   undoStroke();
+ }else if(mod&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){
+  e.preventDefault();
+  redoStroke();
  }else if(mod){
   return;
  }else if(e.key==='Enter'&&t.tagName!=='BUTTON'){
@@ -1524,6 +1650,18 @@ document.addEventListener('keydown',e=>{
   prevChar();
  }
 });
+
+/* Remember which settings sections are expanded. */
+(function(){
+ const KEY='hwstudio.sections';
+ let state={};
+ try{state=JSON.parse(storageGet(KEY)||'{}')||{}}catch(err){}
+ document.querySelectorAll('details.settings-section').forEach(d=>{
+  const k=d.dataset.section;
+  if(k in state)d.open=!!state[k];
+  d.addEventListener('toggle',()=>{state[k]=d.open;storageSet(KEY,JSON.stringify(state))});
+ });
+})();
 
 /* ---------- Initial setup ---------- */
 
